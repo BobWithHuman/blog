@@ -1,7 +1,7 @@
 ---
 import PostItem from './PostItem.astro';
 import { CATEGORIES } from '../lib/categories';
-import { getPosts, href, tagCounts, tagHref, tagSlug, type Post } from '../lib/posts';
+import { href, type Post } from '../lib/posts';
 
 interface Props {
   posts: Post[];
@@ -13,7 +13,6 @@ interface Props {
   activeTag?: string;
 }
 const { posts, banner = false, heading, lead, activeCategory, activeTag } = Astro.props;
-const tags = tagCounts(await getPosts());
 const onHome = !activeCategory && !activeTag;
 ---
 
@@ -39,33 +38,26 @@ const onHome = !activeCategory && !activeTag;
   }
 </nav>
 
-<div class="wrap layout">
-  <div class="list">
-    {
-      heading && (
-        <header class="list-head">
-          <h1>{heading}</h1>
-          {lead && <p>{lead}</p>}
-        </header>
-      )
-    }
-    {posts.length > 0 ? posts.map((post) => <PostItem post={post} />) : <p class="empty">아직 이 분류에 올라온 글이 없습니다.</p>}
-  </div>
-
-  <aside class="side">
-    <h2 class="section-label">태그</h2>
-    <ul class="tags">
-      {
-        tags.map(({ tag, count }) => (
-          <li>
-            <a href={tagHref(tag)} aria-current={activeTag && tagSlug(tag) === activeTag ? 'page' : undefined}>
-              {tag} ({count})
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </aside>
+<div class="wrap">
+  {
+    heading && (
+      <header class="list-head">
+        <h1>{heading}</h1>
+        {lead && <p>{lead}</p>}
+      </header>
+    )
+  }
+  {
+    posts.length > 0 ? (
+      <div class="grid">
+        {posts.map((post, i) => (
+          <PostItem post={post} eager={i < 3} />
+        ))}
+      </div>
+    ) : (
+      <p class="empty">아직 이 분류에 올라온 글이 없습니다.</p>
+    )
+  }
 </div>
 
 <style>
@@ -120,12 +112,10 @@ const onHome = !activeCategory && !activeTag;
     color: #fff;
   }
 
-  .layout {
+  .grid {
     display: grid;
-    grid-template-columns: minmax(0, 46rem) 12rem;
-    justify-content: center;
-    gap: 5rem;
-    align-items: start;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3.5rem 2rem;
   }
   .list-head {
     margin-bottom: 2.5rem;
@@ -140,48 +130,18 @@ const onHome = !activeCategory && !activeTag;
     margin: 0.5rem 0 0;
     color: var(--text-2);
   }
-  .side {
-    position: sticky;
-    top: 6rem;
-  }
-  .tags {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .tags li + li {
-    margin-top: 0.45rem;
-  }
-  .tags a {
-    color: var(--text-2);
-    font-size: 0.9375rem;
-  }
-  .tags a:hover {
-    color: var(--text);
-    text-decoration: underline;
-  }
-  .tags a[aria-current='page'] {
-    color: var(--text);
-    font-weight: 700;
-  }
   .empty {
     color: var(--text-3);
   }
   @media (max-width: 64rem) {
-    .layout {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .grid {
       grid-template-columns: minmax(0, 1fr);
       gap: 3rem;
-    }
-    .side {
-      position: static;
-    }
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem 1rem;
-    }
-    .tags li + li {
-      margin-top: 0;
     }
   }
 </style>
