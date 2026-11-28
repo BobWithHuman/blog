@@ -1,49 +1,34 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
-import { CATEGORIES } from '../lib/categories';
 import { href } from '../lib/posts';
-
-interface Props {
-  activeCategory?: string;
-}
-const { activeCategory } = Astro.props;
-const isHome = Astro.url.pathname === href();
 ---
 
 <header class="header">
   <div class="wrap bar">
-    <a class="brand" href={href()} aria-label="WithHuman 기술 블로그 홈">
+    <a class="brand" href={href()} aria-label="WithHuman 기술블로그 홈">
       <Image src={logo} alt="" width={160} height={160} class="logo" loading="eager" />
-      <span class="brand-sub">Tech Blog</span>
+      <span class="brand-sub">기술블로그</span>
     </a>
     <nav class="actions" aria-label="바로가기">
+      <a class="ext hide-sm" href="https://bobwithhuman.github.io/">
+        서비스 소개<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>
+      </a>
+      <a class="ext hide-sm" href="https://bobwithhuman.github.io/docs/">
+        문서<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>
+      </a>
       <a class="icon-btn" href={href('search/')} aria-label="검색">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
         </svg>
       </a>
-      <a class="pill hide-sm" href="https://bobwithhuman.github.io/docs/">Docs</a>
-      <a class="pill" href="https://github.com/BobWithHuman/withhuman-core">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <a class="icon-btn" href="https://github.com/BobWithHuman/withhuman-core" aria-label="GitHub">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"></path>
         </svg>
-        GitHub
       </a>
     </nav>
   </div>
-  <nav class="cats" aria-label="카테고리">
-    <div class="wrap cats-inner">
-      <a href={href()} aria-current={isHome ? 'page' : undefined}>전체</a>
-      {
-        CATEGORIES.map((c) => (
-          <a href={href(`category/${c.id}/`)} aria-current={activeCategory === c.id ? 'page' : undefined}>
-            {c.label}
-          </a>
-        ))
-      }
-    </div>
-  </nav>
 </header>
 
 <style>
@@ -51,7 +36,7 @@ const isHome = Astro.url.pathname === href();
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
     backdrop-filter: saturate(180%) blur(12px);
     border-bottom: 1px solid var(--line);
   }
@@ -64,84 +49,51 @@ const isHome = Astro.url.pathname === href();
   .brand {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.5rem;
   }
   /* logo.png is square with the wordmark (2.25:1) slightly below center; crop to it */
   .logo {
-    width: 5rem;
-    height: 2.25rem;
+    width: 4.5rem;
+    height: 2rem;
     object-fit: cover;
     object-position: 50% 57%;
   }
   .brand-sub {
-    padding-left: 0.6rem;
-    border-left: 1px solid var(--line-strong);
-    color: var(--text-2);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-size: 1.125rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
   }
   .actions {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.25rem;
+  }
+  .ext {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.4rem 0.6rem;
+    color: var(--text-2);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .ext:hover {
+    color: var(--text);
   }
   .icon-btn {
     display: grid;
     place-items: center;
     width: 2.25rem;
     height: 2.25rem;
-    border-radius: 999px;
-    color: var(--text-2);
-    transition: background 0.15s, color 0.15s;
+    border-radius: 50%;
+    color: var(--text);
   }
   .icon-btn:hover {
-    background: var(--accent-low);
-    color: var(--accent);
-  }
-  .cats {
-    border-top: 1px solid var(--line);
-  }
-  .cats-inner {
-    display: flex;
-    gap: 1.5rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .cats-inner::-webkit-scrollbar {
-    display: none;
-  }
-  .cats a {
-    position: relative;
-    padding: 0.7rem 0;
-    color: var(--text-3);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    white-space: nowrap;
-    transition: color 0.15s;
-  }
-  .cats a:hover {
-    color: var(--text);
-  }
-  .cats a[aria-current='page'] {
-    color: var(--text);
-    font-weight: 700;
-  }
-  .cats a[aria-current='page']::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 2px;
-    background: var(--accent);
+    background: var(--bg-soft);
   }
   @media (max-width: 40rem) {
     .hide-sm {
       display: none;
-    }
-    .brand-sub {
-      font-size: 0.875rem;
     }
   }
 </style>

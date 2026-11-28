@@ -29,7 +29,7 @@ export function formatDate(date: Date): string {
     timeZone: 'Asia/Seoul',
   }).formatToParts(date);
   const get = (type: string) => parts.find((p) => p.type === type)?.value;
-  return `${get('year')}.${get('month')}.${get('day')}`;
+  return `${get('year')}. ${get('month')}. ${get('day')}.`;
 }
 
 /** Rough minutes to read: Korean prose runs about 500 characters a minute. */

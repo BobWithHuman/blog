@@ -1,16 +1,18 @@
 /* Palette shared with the docs and landing: warm neutrals, one blue accent from the logo */
 :root {
   --bg: #ffffff;
-  --bg-soft: #faf9f7;
-  --text: #1a1714;
-  --text-2: #4f4a44;
-  --text-3: #8a847d;
-  --line: #ebe7e2;
-  --line-strong: #d9d3cc;
+  --bg-soft: #f7f7f8;
+  --text: #212121;
+  --text-2: #4a4a4a;
+  --text-3: #8b8b8b;
+  --line: #ececec;
+  --line-strong: #d6d6d6;
+  /* Logo blue: the banner and title covers */
+  --brand: #106ef8;
   --accent: #1a6fe8;
   --accent-low: #eaf3ff;
   --accent-high: #0f3d8a;
-  --code-bg: #f6f5f3;
+  --code-bg: #f6f7f9;
 
   --font: 'Pretendard Variable', Pretendard, 'Inter', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -109,12 +111,10 @@ img {
 }
 
 .section-label {
-  margin: 0 0 1rem;
-  color: var(--text-3);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  margin: 0 0 0.75rem;
+  color: var(--accent);
+  font-size: 0.9375rem;
+  font-weight: 800;
 }
 
 /* ---------- Article prose ---------- */

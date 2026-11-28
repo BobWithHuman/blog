@@ -1,112 +1,147 @@
 ---
 import PostItem from './PostItem.astro';
-import { tagCounts, tagHref, tagSlug, getPosts, type Post } from '../lib/posts';
+import { CATEGORIES } from '../lib/categories';
+import { href, type Post } from '../lib/posts';
 
 interface Props {
   posts: Post[];
-  eyebrow?: string;
-  heading: string;
+  /** Home shows the blue banner; other lists show a plain heading. */
+  banner?: boolean;
+  heading?: string;
   lead?: string;
+  activeCategory?: string;
   activeTag?: string;
 }
-const { posts, eyebrow, heading, lead, activeTag } = Astro.props;
-const tags = tagCounts(await getPosts());
+const { posts, banner = false, heading, lead, activeCategory, activeTag } = Astro.props;
+const onHome = !activeCategory && !activeTag;
 ---
 
-<div class="wrap page">
-  <section class="intro">
-    {eyebrow && <p class="section-label">{eyebrow}</p>}
-    <h1>{heading}</h1>
-    {lead && <p class="lead">{lead}</p>}
-  </section>
+{
+  banner && (
+    <section class="banner">
+      <div class="wrap banner-inner">
+        <h1>WithHuman Tech</h1>
+        <p>에이전트가 시키지 않은 일을 하기 전에 멈추게 하는 엔진, 그걸 만드는 팀의 기록</p>
+      </div>
+    </section>
+  )
+}
 
-  <div class="layout">
-    <div class="list">
-      {posts.length > 0 ? posts.map((post) => <PostItem post={post} />) : <p class="empty">아직 글이 없습니다.</p>}
-    </div>
-    <aside class="side" aria-label="태그">
-      <p class="section-label">태그</p>
-      <ul class="tags">
-        {
-          tags.map(({ tag, count }) => (
-            <li>
-              <a href={tagHref(tag)} aria-current={activeTag && tagSlug(tag) === activeTag ? 'page' : undefined}>
-                #{tag} <span>{count}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </aside>
-  </div>
+<nav class="cats wrap" aria-label="카테고리">
+  <a href={href()} aria-current={onHome ? 'page' : undefined}>전체</a>
+  {
+    CATEGORIES.map((c) => (
+      <a href={href(`category/${c.id}/`)} aria-current={activeCategory === c.id ? 'page' : undefined}>
+        {c.label}
+      </a>
+    ))
+  }
+</nav>
+
+<div class="wrap">
+  {
+    heading && (
+      <header class="list-head">
+        <h1>{heading}</h1>
+        {lead && <p>{lead}</p>}
+      </header>
+    )
+  }
+  {
+    posts.length > 0 ? (
+      <div class="grid">
+        {posts.map((post, i) => (
+          <PostItem post={post} eager={i < 3} />
+        ))}
+      </div>
+    ) : (
+      <p class="empty">아직 이 분류에 올라온 글이 없습니다.</p>
+    )
+  }
 </div>
 
 <style>
-  .page {
-    padding-top: 3.5rem;
+  .banner {
+    background: var(--brand);
+    color: #fff;
   }
-  .intro {
-    max-width: var(--prose);
-    margin-bottom: 2.5rem;
+  .banner-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block: 4.5rem 4rem;
+    text-align: center;
   }
-  h1 {
+  .banner h1 {
     margin: 0;
-    font-size: clamp(1.75rem, 3.5vw, 2.25rem);
-    font-weight: 800;
-    line-height: 1.35;
-    letter-spacing: -0.03em;
+    font-size: clamp(2.75rem, 8vw, 5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.05em;
   }
-  .lead {
-    margin: 0.85rem 0 0;
-    color: var(--text-2);
-    font-size: 1.0625rem;
+  .banner p {
+    margin: 1.1rem 0 0;
+    font-size: clamp(1rem, 2vw, 1.125rem);
+    font-weight: 500;
+    opacity: 0.92;
   }
-  .layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 15rem;
-    gap: 4rem;
-    align-items: start;
-  }
-  .side {
-    position: sticky;
-    top: 8.5rem;
-  }
-  .tags {
+
+  .cats {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    max-width: 52rem;
+    padding-block: 2.5rem 3.5rem;
   }
-  .tags a {
-    display: inline-block;
-    padding: 0.3rem 0.7rem;
-    border: 1px solid var(--line);
+  .cats a {
+    padding: 0.35rem 0.95rem;
+    border: 1px solid var(--line-strong);
     border-radius: 999px;
     color: var(--text-2);
-    font-size: 0.8125rem;
-    transition: border-color 0.15s, color 0.15s;
+    font-size: 0.875rem;
+    font-weight: 500;
   }
-  .tags a span {
-    color: var(--text-3);
+  .cats a:hover {
+    border-color: var(--text);
+    color: var(--text);
   }
-  .tags a:hover,
-  .tags a[aria-current='page'] {
-    border-color: var(--accent);
-    color: var(--accent);
+  .cats a[aria-current='page'] {
+    border-color: var(--text);
+    background: var(--text);
+    color: #fff;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3.5rem 2rem;
+  }
+  .list-head {
+    margin-bottom: 2.5rem;
+  }
+  .list-head h1 {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+  }
+  .list-head p {
+    margin: 0.5rem 0 0;
+    color: var(--text-2);
   }
   .empty {
     color: var(--text-3);
   }
-  @media (max-width: 56rem) {
-    .layout {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
+  @media (max-width: 64rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .side {
-      position: static;
-      order: -1;
+  }
+  @media (max-width: 40rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 3rem;
     }
   }
 </style>
