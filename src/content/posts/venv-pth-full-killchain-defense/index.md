@@ -2,7 +2,7 @@
 title: "프롬프트 인젝션은 단 한 글자도 없었다: AI 에이전트의 시야 밖에서 벌어지는 Python .venv 풀 킬체인 해부"
 description: "사전 오염 0% 상태에서 MCP 문서 조회로 실시간 .pth 백도어가 심어지고, Claude Opus 5.5가 정상 진단 스크립트를 검증·실행하는 순간 DoH/DGA와 파일리스 유출로 이어지는 공격과 WithHuman의 실행 전 차단 메커니즘을 분석합니다."
 date: 2026-11-28
-authors: [withhuman]
+authors: [iamsh]
 category: research
 tags: [Supply Chain, Python venv, ClickFix, Phantom53, Claude Code, WithHuman]
 hero: ./cover.png
