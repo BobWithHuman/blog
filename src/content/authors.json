@@ -2,7 +2,27 @@
   {
     "id": "iamsh",
     "name": "iamsh",
-    "github": "gu1trh2ro"
+    "github": "gu1trh2ro",
+    "team": true
+  },
+  {
+    "id": "seonung",
+    "name": "Seonung Park",
+    "github": "alpacapacaaa",
+    "team": true
+  },
+  {
+    "id": "hongseo",
+    "name": "Hongseo Jang",
+    "role": "MLOps Engineer",
+    "github": "pxxguin",
+    "team": true
+  },
+  {
+    "id": "hj",
+    "name": "HJ",
+    "github": "riksu12",
+    "team": true
   },
   {
     "id": "withhuman",
