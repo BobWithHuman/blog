@@ -15,7 +15,13 @@ const link = postHref(post);
 
 <article class="card">
   <a class="thumb-link" href={link} tabindex="-1" aria-hidden="true">
-    <Thumbnail post={post} widths={[480, 720, 960]} sizes="(max-width: 40rem) 100vw, (max-width: 64rem) 50vw, 400px" eager={eager} />
+    <Thumbnail
+      post={post}
+      widths={[480, 720, 960]}
+      sizes="(max-width: 40rem) 100vw, (max-width: 64rem) 50vw, 400px"
+      eager={eager}
+      label={authors.map((a) => a.data.name).join(', ')}
+    />
   </a>
   <h2 class="title"><a href={link}>{post.data.title}</a></h2>
   <p class="desc">{post.data.description}</p>
