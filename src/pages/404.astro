@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/posts';
+---
+
+<Base title="페이지를 찾을 수 없습니다">
+  <div class="wrap page">
+    <p class="section-label">404</p>
+    <h1>페이지를 찾을 수 없습니다</h1>
+    <p>주소가 바뀌었거나 지워진 글일 수 있습니다.</p>
+    <p><a class="pill" href={href()}>블로그 홈으로</a></p>
+  </div>
+</Base>
+
+<style>
+  .page {
+    max-width: calc(var(--prose) + 3rem);
+    padding-top: 5rem;
+  }
+  h1 {
+    margin: 0 0 1rem;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  p {
+    color: var(--text-2);
+  }
+</style>

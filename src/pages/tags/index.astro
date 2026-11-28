@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, tagCounts, tagHref } from '../../lib/posts';
+
+const tags = tagCounts(await getPosts());
+---
+
+<Base title="태그" description="WithHuman 기술 블로그의 모든 태그">
+  <div class="wrap page">
+    <p class="section-label">Tags</p>
+    <h1>태그</h1>
+    <ul>
+      {
+        tags.map(({ tag, count }) => (
+          <li>
+            <a href={tagHref(tag)}>
+              #{tag} <span>{count}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .page {
+    max-width: calc(var(--prose) + 3rem);
+    padding-top: 3.5rem;
+  }
+  h1 {
+    margin: 0 0 2rem;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: inline-block;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text-2);
+    transition: border-color 0.15s, color 0.15s;
+  }
+  a span {
+    color: var(--text-3);
+    font-size: 0.875rem;
+  }
+  a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+</style>

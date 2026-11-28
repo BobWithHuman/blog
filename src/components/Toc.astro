@@ -1,0 +1,83 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const { headings } = Astro.props;
+---
+
+<nav class="toc" aria-label="목차" data-pagefind-ignore>
+  <p class="section-label">목차</p>
+  <ol>
+    {
+      headings.map((h) => (
+        <li class={`d${h.depth}`}>
+          <a href={`#${h.slug}`} data-slug={h.slug}>
+            {h.text}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script>
+  // Highlight the section being read
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const targets = links
+    .map((a) => document.getElementById(a.dataset.slug!))
+    .filter((el): el is HTMLElement => el !== null);
+
+  if (targets.length) {
+    const setActive = () => {
+      const offset = 140;
+      let current = targets[0];
+      for (const t of targets) {
+        if (t.getBoundingClientRect().top - offset <= 0) current = t;
+      }
+      for (const a of links) a.toggleAttribute('data-active', a.dataset.slug === current.id);
+    };
+    setActive();
+    addEventListener('scroll', setActive, { passive: true });
+  }
+</script>
+
+<style>
+  .toc {
+    position: sticky;
+    top: 8.5rem;
+    max-height: calc(100vh - 10rem);
+    overflow-y: auto;
+  }
+  ol {
+    margin: 0;
+    padding: 0 0 0 0.9rem;
+    border-left: 1px solid var(--line);
+    list-style: none;
+  }
+  li {
+    margin: 0.4rem 0;
+    line-height: 1.5;
+  }
+  li.d3 {
+    padding-left: 0.85rem;
+  }
+  a {
+    color: var(--text-3);
+    font-size: 0.8125rem;
+    transition: color 0.15s;
+  }
+  a:hover,
+  a[data-active] {
+    color: var(--accent);
+  }
+  a[data-active] {
+    font-weight: 600;
+  }
+  @media (max-width: 64rem) {
+    .toc {
+      display: none;
+    }
+  }
+</style>

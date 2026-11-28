@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostListPage from '../../components/PostListPage.astro';
+import { getPosts, tagCounts, tagSlug } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return tagCounts(posts).map(({ tag }) => ({
+    params: { tag: tagSlug(tag) },
+    props: { tag, posts: posts.filter((p) => p.data.tags.some((t) => tagSlug(t) === tagSlug(tag))) },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<Base title={`#${tag}`} description={`#${tag} 태그가 붙은 글`}>
+  <PostListPage posts={posts} eyebrow="Tag" heading={`#${tag}`} lead={`${posts.length}개의 글`} activeTag={tagSlug(tag)} />
+</Base>

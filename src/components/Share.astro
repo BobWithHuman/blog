@@ -1,0 +1,53 @@
+---
+interface Props {
+  url: string;
+  title: string;
+}
+const { url, title } = Astro.props;
+const enc = encodeURIComponent;
+const shareX = `https://x.com/intent/post?url=${enc(url)}&text=${enc(title)}`;
+const shareLinkedIn = `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`;
+const shareFacebook = `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`;
+---
+
+<div class="share" data-pagefind-ignore>
+  <button type="button" class="pill copy" data-url={url}>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path>
+    </svg>
+    <span>링크 복사</span>
+  </button>
+  <a class="pill" href={shareX} target="_blank" rel="noopener noreferrer">X</a>
+  <a class="pill" href={shareLinkedIn} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+  <a class="pill" href={shareFacebook} target="_blank" rel="noopener noreferrer">Facebook</a>
+</div>
+
+<script>
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('.share .copy')) {
+    btn.addEventListener('click', async () => {
+      const label = btn.querySelector('span')!;
+      try {
+        await navigator.clipboard.writeText(btn.dataset.url!);
+        label.textContent = '복사했습니다';
+      } catch {
+        label.textContent = '복사하지 못했습니다';
+      }
+      setTimeout(() => (label.textContent = '링크 복사'), 1800);
+    });
+  }
+</script>
+
+<style>
+  .share {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .pill {
+    height: 2rem;
+    padding-inline: 0.75rem;
+    font-size: 0.8125rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+</style>

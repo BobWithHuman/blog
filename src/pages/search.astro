@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/posts';
+
+const bundle = href('pagefind/');
+---
+
+<Base title="검색" description="WithHuman 기술 블로그 글 검색">
+  <div class="wrap page">
+    <p class="section-label">Search</p>
+    <h1>검색</h1>
+    <div id="search" data-bundle={bundle}></div>
+    <noscript>검색은 JavaScript가 켜져 있어야 동작합니다.</noscript>
+    <p class="dev-note" hidden>검색 색인은 <code>npm run build</code> 뒤에 만들어집니다. <code>npm run preview</code>로 확인하세요.</p>
+  </div>
+</Base>
+
+<script>
+  const root = document.getElementById('search')!;
+  const bundle = root.dataset.bundle!;
+
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = `${bundle}pagefind-ui.css`;
+  document.head.append(css);
+
+  const script = document.createElement('script');
+  script.src = `${bundle}pagefind-ui.js`;
+  script.onload = () => {
+    // @ts-expect-error PagefindUI is a global from the bundle
+    new PagefindUI({
+      element: '#search',
+      bundlePath: bundle,
+      showSubResults: true,
+      showImages: false,
+      translations: { placeholder: '검색어를 입력하세요', zero_results: '[SEARCH_TERM]에 대한 결과가 없습니다' },
+    });
+    const q = new URLSearchParams(location.search).get('q');
+    if (q) {
+      const input = root.querySelector<HTMLInputElement>('input');
+      if (input) {
+        input.value = q;
+        input.dispatchEvent(new Event('input'));
+      }
+    }
+    root.querySelector<HTMLInputElement>('input')?.focus();
+  };
+  script.onerror = () => document.querySelector<HTMLElement>('.dev-note')!.removeAttribute('hidden');
+  document.head.append(script);
+</script>
+
+<style>
+  .page {
+    max-width: calc(var(--prose) + 3rem);
+    padding-top: 3.5rem;
+  }
+  h1 {
+    margin: 0 0 2rem;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .dev-note {
+    color: var(--text-3);
+  }
+  #search {
+    --pagefind-ui-scale: 0.9;
+    --pagefind-ui-primary: var(--accent);
+    --pagefind-ui-text: var(--text);
+    --pagefind-ui-border: var(--line-strong);
+    --pagefind-ui-tag: var(--accent-low);
+    --pagefind-ui-border-radius: 12px;
+    --pagefind-ui-font: var(--font);
+  }
+</style>

@@ -1,0 +1,306 @@
+---
+import { getEntries, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Toc from '../../components/Toc.astro';
+import Share from '../../components/Share.astro';
+import { categoryOf } from '../../lib/categories';
+import { formatDate, getPosts, href, postHref, readingMinutes, tagHref, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const authors = await getEntries(post.data.authors);
+const category = categoryOf(post.data.category);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const url = new URL(postHref(post), Astro.site).toString();
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.hero?.src}
+  type="article"
+  activeCategory={category.id}
+  publishedTime={post.data.date}
+>
+  <article class="wrap article" data-pagefind-body>
+    <header class="head">
+      <a class="chip" href={href(`category/${category.id}/`)} data-pagefind-ignore>{category.label}</a>
+      <h1>{post.data.title}</h1>
+      <p class="desc">{post.data.description}</p>
+      <div class="meta" data-pagefind-ignore>
+        <span class="who">{authors.map((a) => a.data.name).join(', ')}</span>
+        <span class="sub">
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+          {post.data.updated && <span>· 수정 {formatDate(post.data.updated)}</span>}
+          <span>· {readingMinutes(post.body)}분 읽기</span>
+        </span>
+      </div>
+      <Share url={url} title={post.data.title} />
+    </header>
+
+    {
+      post.data.hero && (
+        <Image class="hero" src={post.data.hero} alt={post.data.heroAlt ?? ''} widths={[720, 1080, 1440]} sizes="(max-width: 56rem) 100vw, 56rem" loading="eager" />
+      )
+    }
+
+    <div class="body">
+      <div class="prose">
+        <Content />
+      </div>
+      {toc.length > 1 && <Toc headings={toc} />}
+    </div>
+
+    <footer class="end" data-pagefind-ignore>
+      {
+        post.data.tags.length > 0 && (
+          <ul class="tags">
+            {post.data.tags.map((tag) => (
+              <li>
+                <a href={tagHref(tag)}>#{tag}</a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+
+      <section class="authors" aria-label="글쓴이">
+        {
+          authors.map((a) => (
+            <div class="author">
+              <div class="avatar" aria-hidden="true">{a.data.name.slice(0, 1)}</div>
+              <div>
+                <p class="name">
+                  {a.data.name}
+                  {a.data.role && <span class="role">{a.data.role}</span>}
+                </p>
+                <p class="bio">{a.data.bio}</p>
+                {a.data.github && (
+                  <a class="gh" href={`https://github.com/${a.data.github}`}>
+                    github.com/{a.data.github}
+                  </a>
+                )}
+              </div>
+            </div>
+          ))
+        }
+      </section>
+
+      <nav class="pager" aria-label="다른 글">
+        {
+          older ? (
+            <a href={postHref(older)}>
+              <span class="label">이전 글</span>
+              <span class="t">{older.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          newer && (
+            <a class="next" href={postHref(newer)}>
+              <span class="label">다음 글</span>
+              <span class="t">{newer.data.title}</span>
+            </a>
+          )
+        }
+      </nav>
+      <a class="back" href={href()}>← 목록으로</a>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .article {
+    max-width: calc(var(--prose) + 3rem + 16rem);
+    padding-top: 3.5rem;
+  }
+  .head {
+    max-width: var(--prose);
+  }
+  h1 {
+    margin: 1rem 0 0.75rem;
+    font-size: clamp(1.875rem, 4vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.03em;
+  }
+  .desc {
+    margin: 0 0 1.75rem;
+    color: var(--text-2);
+    font-size: 1.125rem;
+  }
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin-bottom: 1.25rem;
+  }
+  .who {
+    font-weight: 650;
+  }
+  .sub {
+    display: flex;
+    gap: 0.35rem;
+    color: var(--text-3);
+    font-size: 0.875rem;
+  }
+  .hero {
+    display: block;
+    width: 100%;
+    max-width: var(--prose);
+    height: auto;
+    margin-top: 2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, var(--prose)) 13rem;
+    gap: 3rem;
+    align-items: start;
+    margin-top: 3rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .end {
+    max-width: var(--prose);
+    margin-top: 4rem;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 2.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .tags a {
+    color: var(--accent);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .tags a:hover {
+    text-decoration: underline;
+  }
+  .authors {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .author {
+    display: flex;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+  }
+  .avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 999px;
+    background: var(--accent-low);
+    color: var(--accent);
+    font-weight: 800;
+  }
+  .name {
+    margin: 0;
+    font-weight: 700;
+  }
+  .role {
+    margin-left: 0.5rem;
+    color: var(--text-3);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .bio {
+    margin: 0.2rem 0 0;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+  .gh {
+    display: inline-block;
+    margin-top: 0.35rem;
+    color: var(--text-3);
+    font-size: 0.8125rem;
+  }
+  .gh:hover {
+    color: var(--accent);
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition: border-color 0.15s;
+  }
+  .pager a:hover {
+    border-color: var(--accent);
+  }
+  .pager .next {
+    grid-column: 2;
+    text-align: right;
+  }
+  .label {
+    color: var(--text-3);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .t {
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .back {
+    display: inline-block;
+    margin-top: 2rem;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+  .back:hover {
+    color: var(--accent);
+  }
+  @media (max-width: 64rem) {
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .article {
+      max-width: calc(var(--prose) + 3rem);
+    }
+  }
+  @media (max-width: 40rem) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+    .pager .next {
+      grid-column: 1;
+    }
+  }
+</style>

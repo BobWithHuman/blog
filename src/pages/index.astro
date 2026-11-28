@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import PostListPage from '../components/PostListPage.astro';
+import { getPosts } from '../lib/posts';
+
+const posts = await getPosts();
+---
+
+<Base>
+  <PostListPage
+    posts={posts}
+    eyebrow="WithHuman Tech Blog"
+    heading="에이전트가 사람의 뜻대로 움직이도록"
+    lead="AI 코딩 에이전트의 도구 호출을 원인까지 추적해, 시키지 않은 실행을 막는 엔진을 만들며 배운 것을 기록합니다."
+  />
+</Base>

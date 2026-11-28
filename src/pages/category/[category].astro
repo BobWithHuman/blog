@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostListPage from '../../components/PostListPage.astro';
+import { CATEGORIES } from '../../lib/categories';
+import { getPosts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return CATEGORIES.map((category) => ({
+    params: { category: category.id },
+    props: { category, posts: posts.filter((p) => p.data.category === category.id) },
+  }));
+}
+
+const { category, posts } = Astro.props;
+---
+
+<Base title={category.label} description={category.description} activeCategory={category.id}>
+  <PostListPage posts={posts} eyebrow="Category" heading={category.label} lead={category.description} />
+</Base>

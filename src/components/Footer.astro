@@ -1,0 +1,80 @@
+---
+import { href } from '../lib/posts';
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="wrap inner">
+    <div class="about">
+      <p class="name">WithHuman</p>
+      <p class="desc">AI 코딩 에이전트가 도구를 실행하기 전에, 그 호출이 사용자가 시킨 일인지 확인하는 보안 엔진입니다.</p>
+    </div>
+    <nav class="links" aria-label="사이트 링크">
+      <div>
+        <p class="section-label">WithHuman</p>
+        <a href="https://bobwithhuman.github.io/">소개</a>
+        <a href="https://bobwithhuman.github.io/docs/">문서</a>
+        <a href="https://github.com/BobWithHuman/withhuman-core">GitHub</a>
+      </div>
+      <div>
+        <p class="section-label">Blog</p>
+        <a href={href('tags/')}>태그</a>
+        <a href={href('search/')}>검색</a>
+        <a href={href('rss.xml')}>RSS</a>
+      </div>
+    </nav>
+  </div>
+  <div class="wrap copy">© {year} WithHuman</div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: 6rem;
+    border-top: 1px solid var(--line);
+    background: var(--bg-soft);
+  }
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2.5rem;
+    padding-block: 3rem 2rem;
+  }
+  .about {
+    max-width: 26rem;
+  }
+  .name {
+    margin: 0 0 0.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .desc {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+  .links {
+    display: flex;
+    gap: 4rem;
+  }
+  .links div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .links .section-label {
+    margin-bottom: 0.25rem;
+  }
+  .links a {
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+  .links a:hover {
+    color: var(--accent);
+  }
+  .copy {
+    padding-bottom: 2.5rem;
+    color: var(--text-3);
+    font-size: 0.8125rem;
+  }
+</style>
