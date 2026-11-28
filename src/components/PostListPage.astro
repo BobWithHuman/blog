@@ -1,7 +1,8 @@
 ---
 import PostItem from './PostItem.astro';
-import { CATEGORIES } from '../lib/categories';
-import { href, type Post } from '../lib/posts';
+import Avatar from './Avatar.astro';
+import { getTeam, type Author } from '../lib/authors';
+import { authorHref, href, type Post } from '../lib/posts';
 
 interface Props {
   posts: Post[];
@@ -9,11 +10,13 @@ interface Props {
   banner?: boolean;
   heading?: string;
   lead?: string;
-  activeCategory?: string;
+  /** Author page: shown as a profile above the posts */
+  author?: Author;
   activeTag?: string;
 }
-const { posts, banner = false, heading, lead, activeCategory, activeTag } = Astro.props;
-const onHome = !activeCategory && !activeTag;
+const { posts, banner = false, heading, lead, author, activeTag } = Astro.props;
+const team = await getTeam();
+const onHome = !author && !activeTag;
 ---
 
 {
@@ -27,18 +30,35 @@ const onHome = !activeCategory && !activeTag;
   )
 }
 
-<nav class="cats wrap" aria-label="카테고리">
+<nav class="cats wrap" aria-label="글쓴이별로 보기">
   <a href={href()} aria-current={onHome ? 'page' : undefined}>전체</a>
   {
-    CATEGORIES.map((c) => (
-      <a href={href(`category/${c.id}/`)} aria-current={activeCategory === c.id ? 'page' : undefined}>
-        {c.label}
+    team.map((m) => (
+      <a href={authorHref(m.id)} aria-current={author?.id === m.id ? 'page' : undefined}>
+        <Avatar author={m} size={22} />
+        {m.data.name}
       </a>
     ))
   }
 </nav>
 
 <div class="wrap">
+  {
+    author && (
+      <header class="profile">
+        <Avatar author={author} size={88} />
+        <div>
+          <h1>{author.data.name}</h1>
+          {author.data.role && <p class="role">{author.data.role}</p>}
+          {author.data.bio && <p class="bio">{author.data.bio}</p>}
+          <p class="meta">
+            {author.data.github && <a href={`https://github.com/${author.data.github}`}>@{author.data.github}</a>}
+            <span>글 {posts.length}편</span>
+          </p>
+        </div>
+      </header>
+    )
+  }
   {
     heading && (
       <header class="list-head">
@@ -55,7 +75,7 @@ const onHome = !activeCategory && !activeTag;
         ))}
       </div>
     ) : (
-      <p class="empty">아직 이 분류에 올라온 글이 없습니다.</p>
+      <p class="empty">아직 올라온 글이 없습니다.</p>
     )
   }
 </div>
@@ -95,6 +115,9 @@ const onHome = !activeCategory && !activeTag;
     padding-block: 2.5rem 3.5rem;
   }
   .cats a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     padding: 0.35rem 0.95rem;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -106,10 +129,47 @@ const onHome = !activeCategory && !activeTag;
     border-color: var(--text);
     color: var(--text);
   }
+  .cats a:has(:global(.avatar)) {
+    padding-left: 0.3rem;
+  }
   .cats a[aria-current='page'] {
     border-color: var(--text);
     background: var(--text);
     color: #fff;
+  }
+  .cats a[aria-current='page'] :global(.avatar) {
+    box-shadow: 0 0 0 1px #fff;
+  }
+
+  .profile {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    margin-bottom: 3rem;
+  }
+  .profile h1 {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+  }
+  .profile .role {
+    margin: 0.15rem 0 0;
+    color: var(--text-2);
+  }
+  .profile .bio {
+    margin: 0.35rem 0 0;
+    color: var(--text-2);
+  }
+  .profile .meta {
+    display: flex;
+    gap: 0.9rem;
+    margin: 0.4rem 0 0;
+    color: var(--text-3);
+    font-size: 0.9375rem;
+  }
+  .profile .meta a:hover {
+    color: var(--text);
   }
 
   .grid {

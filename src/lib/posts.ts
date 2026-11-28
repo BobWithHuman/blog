@@ -17,6 +17,8 @@ export function href(path = ''): string {
 
 export const postHref = (post: Post) => href(`posts/${post.id}/`);
 
+export const authorHref = (id: string) => href(`authors/${id}/`);
+
 export const tagSlug = (tag: string) => tag.trim().toLowerCase().replace(/\s+/g, '-');
 
 export const tagHref = (tag: string) => href(`tags/${tagSlug(tag)}/`);

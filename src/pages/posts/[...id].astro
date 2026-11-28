@@ -5,8 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Avatar from '../../components/Avatar.astro';
 import Toc from '../../components/Toc.astro';
 import Share from '../../components/Share.astro';
-import { categoryOf } from '../../lib/categories';
-import { formatDate, getPosts, href, postHref, readingMinutes, tagHref, type Post } from '../../lib/posts';
+import { authorHref, formatDate, getPosts, href, postHref, readingMinutes, tagHref, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -24,7 +23,6 @@ interface Props {
 const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
 const authors = await getEntries(post.data.authors);
-const category = categoryOf(post.data.category);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const url = new URL(postHref(post), Astro.site).toString();
 ---
@@ -40,12 +38,18 @@ const url = new URL(postHref(post), Astro.site).toString();
     <div class="grid">
       <div class="main" data-pagefind-body>
         <header class="head">
-          <a class="cat" href={href(`category/${category.id}/`)} data-pagefind-ignore>{category.label}</a>
           <h1>{post.data.title}</h1>
           <div class="byline" data-pagefind-ignore>
             <span class="faces">{authors.map((a) => <Avatar author={a} size={36} />)}</span>
             <div>
-              <p class="names">{authors.map((a) => a.data.name).join(', ')}</p>
+              <p class="names">
+                {authors.map((a, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    {a.data.team ? <a href={authorHref(a.id)}>{a.data.name}</a> : a.data.name}
+                  </>
+                ))}
+              </p>
               <p class="when">
                 <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
                 {post.data.updated && <span>(수정 {formatDate(post.data.updated)})</span>}
@@ -93,7 +97,7 @@ const url = new URL(postHref(post), Astro.site).toString();
                   <Avatar author={a} size={56} />
                   <div>
                     <p class="name">
-                      {a.data.name}
+                      {a.data.team ? <a href={authorHref(a.id)}>{a.data.name}</a> : a.data.name}
                       {a.data.role && <span class="role">{a.data.role}</span>}
                     </p>
                     {a.data.bio && <p class="bio">{a.data.bio}</p>}
@@ -148,16 +152,13 @@ const url = new URL(postHref(post), Astro.site).toString();
     gap: 4rem;
     align-items: start;
   }
-  .cat {
-    color: var(--accent);
-    font-size: 0.9375rem;
-    font-weight: 800;
-  }
-  .cat:hover {
+  .names a:hover,
+  .name a:hover {
     text-decoration: underline;
+    text-underline-offset: 3px;
   }
   h1 {
-    margin: 0.75rem 0 1.75rem;
+    margin: 0 0 1.75rem;
     font-size: clamp(1.875rem, 4.2vw, 2.5rem);
     font-weight: 900;
     line-height: 1.32;

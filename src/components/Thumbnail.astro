@@ -1,6 +1,5 @@
 ---
 import { Image } from 'astro:assets';
-import { categoryOf } from '../lib/categories';
 import type { Post } from '../lib/posts';
 
 interface Props {
@@ -8,9 +7,11 @@ interface Props {
   widths?: number[];
   sizes?: string;
   eager?: boolean;
+  /** Small line above the title on the generated cover, e.g. the author's name */
+  label?: string;
 }
-const { post, widths = [320, 480, 640], sizes = '(max-width: 40rem) 100vw, 240px', eager = false } = Astro.props;
-const { thumbnail, thumbnailAlt, title, category } = post.data;
+const { post, widths = [320, 480, 640], sizes = '(max-width: 40rem) 100vw, 240px', eager = false, label } = Astro.props;
+const { thumbnail, thumbnailAlt, title } = post.data;
 ---
 
 {
@@ -26,7 +27,7 @@ const { thumbnail, thumbnailAlt, title, category } = post.data;
   ) : (
     /* No image given: a cover set from the title, so every post still has one */
     <div class="thumb cover" aria-hidden="true">
-      <span class="cat">{categoryOf(category).label}</span>
+      <span class="cat">{label}</span>
       <span class="title">{title}</span>
     </div>
   )

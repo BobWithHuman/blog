@@ -3,7 +3,6 @@ title: 글 제목
 description: 목록과 공유 카드에 나오는 한두 문장 요약
 date: 2026-12-01
 authors: [withhuman]
-category: research
 tags: [Prompt Injection, Claude Code]
 thumbnail: ./cover.png
 thumbnailAlt: 썸네일 이미지 설명

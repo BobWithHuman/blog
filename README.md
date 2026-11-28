@@ -16,7 +16,7 @@ src/content/posts/
     diagram.png   ← 본문 이미지
 ```
 
-1. [`post-template/`](post-template/) 폴더를 복사해 `src/content/posts/<영문-소문자-이름>/`으로 붙여 넣습니다.
+1. 팀원마다 `src/content/posts/<id>-first-post/`에 예시 글이 있습니다. 그 글을 고쳐 쓰거나, [`post-template/`](post-template/) 폴더를 복사해 `src/content/posts/<영문-소문자-이름>/`으로 붙여 넣습니다.
 2. `index.md` 맨 위의 정보와 본문을 채우고, 썸네일을 `cover.png`로 넣습니다.
 3. 브랜치를 만들어 PR을 올립니다. Build check가 통과하면 머지합니다. 머지되면 1~2분 뒤 사이트에 반영됩니다.
 
@@ -29,8 +29,7 @@ src/content/posts/
 title: 글 제목
 description: 목록과 공유 카드에 나오는 한두 문장 요약
 date: 2026-12-01
-authors: [withhuman]        # src/content/authors.json의 id, 여러 명이면 [a, b]
-category: research          # research | engineering | benchmark | integrations | release | news
+authors: [seonung]          # src/content/authors.json의 id. 홈 상단 팀원 버튼이 이 값으로 글을 나눕니다
 tags: [Prompt Injection, Claude Code]
 thumbnail: ./cover.png      # 선택. 없으면 제목으로 만든 파란 표지가 대신 나옵니다
 thumbnailAlt: 썸네일 설명    # 선택
@@ -39,11 +38,11 @@ draft: true                 # 선택. true면 로컬 dev에서만 보입니다
 ```
 
 - 썸네일은 1200×630(공유 카드 규격) 비율이 목록에서 잘리지 않습니다.
-- 맞지 않는 값(없는 카테고리, 없는 작성자 id 등)이 있으면 빌드가 실패하고 PR의 Build check가 빨갛게 됩니다. Actions 로그에 어느 파일의 어느 항목인지 나옵니다.
+- 맞지 않는 값(없는 작성자 id 등)이 있으면 빌드가 실패하고 PR의 Build check가 빨갛게 됩니다. Actions 로그에 어느 파일의 어느 항목인지 나옵니다.
 
 ### 작성자 추가
 
-`src/content/authors.json`에 한 명씩 추가합니다. `avatar`를 비우면 GitHub 프로필 사진을 씁니다.
+`src/content/authors.json`에 한 명씩 추가합니다. `avatar`를 비우면 GitHub 프로필 사진을 씁니다. `"team": true`인 사람은 홈 상단 버튼과 팀 소개에 나옵니다.
 
 ```json
 {
@@ -51,7 +50,8 @@ draft: true                 # 선택. true면 로컬 dev에서만 보입니다
   "name": "홍길동",
   "role": "Security Researcher",
   "bio": "에이전트 공격 시나리오를 재현하고 분석합니다.",
-  "github": "gildong"
+  "github": "gildong",
+  "team": true
 }
 ```
 
@@ -69,4 +69,3 @@ npm run build     # dist/ 생성 + 검색 색인
 npm run preview   # 빌드 결과 확인 (검색은 여기서만 동작)
 ```
 
-카테고리는 `src/lib/categories.ts`에서 관리합니다.
