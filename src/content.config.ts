@@ -38,6 +38,8 @@ const authors = defineCollection({
     role: z.string().optional(),
     bio: z.string().optional(),
     github: z.string().optional(),
+    // Listed under 팀원 on the team page
+    team: z.boolean().default(false),
     // "/avatars/x.png" for a file in public/avatars, or a full URL.
     // Left out, the GitHub profile picture is used.
     avatar: z.string().optional(),

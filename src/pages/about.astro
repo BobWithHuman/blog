@@ -5,10 +5,10 @@ import Avatar from '../components/Avatar.astro';
 import { getPosts } from '../lib/posts';
 
 const posts = await getPosts();
-const writers = (await getCollection('authors'))
-  .map((author) => ({ author, count: posts.filter((p) => p.data.authors.some((a) => a.id === author.id)).length }))
-  .filter(({ author, count }) => count > 0 && author.id !== 'withhuman')
-  .sort((a, b) => b.count - a.count);
+// Team members, ordered by id
+const members = (await getCollection('authors'))
+  .filter((author) => author.data.team)
+  .map((author) => ({ author, count: posts.filter((p) => p.data.authors.some((a) => a.id === author.id)).length }));
 
 const AGENTS = ['Claude Code', 'Codex', 'Cursor', 'GitHub Copilot', 'Antigravity', 'Hermes', 'OpenClaw'];
 ---
@@ -76,28 +76,21 @@ const AGENTS = ['Claude Code', 'Codex', 'Cursor', 'GitHub Copilot', 'Antigravity
     </section>
 
     {
-      writers.length > 0 && (
+      members.length > 0 && (
         <section class="block">
-          <h2>글쓴이</h2>
+          <h2>팀원</h2>
           <div class="body">
-            <ul class="writers">
-              {writers.map(({ author, count }) => (
+            <ul class="members">
+              {members.map(({ author, count }) => (
                 <li>
                   <Avatar author={author} size={56} />
                   <div>
-                    <p class="name">
-                      {author.data.name}
-                      {author.data.role && <span class="role">{author.data.role}</span>}
-                    </p>
+                    <p class="name">{author.data.name}</p>
+                    {author.data.role && <p class="role">{author.data.role}</p>}
                     {author.data.bio && <p class="bio">{author.data.bio}</p>}
                     <p class="meta">
-                      글 {count}편
-                      {author.data.github && (
-                        <>
-                          {' '}
-                          <a href={`https://github.com/${author.data.github}`}>github.com/{author.data.github}</a>
-                        </>
-                      )}
+                      {author.data.github && <a href={`https://github.com/${author.data.github}`}>@{author.data.github}</a>}
+                      {count > 0 && <span>글 {count}편</span>}
                     </p>
                   </div>
                 </li>
@@ -219,41 +212,46 @@ const AGENTS = ['Claude Code', 'Codex', 'Cursor', 'GitHub Copilot', 'Antigravity
     color: var(--text-2);
     font-size: 0.875rem;
   }
-  .writers {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
+  .members {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 2rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .writers li {
+  .members li {
     display: flex;
     gap: 1rem;
     align-items: flex-start;
   }
   .name {
-    margin: 0.15rem 0 0 !important;
+    margin: 0.2rem 0 0 !important;
     font-weight: 800;
+    line-height: 1.5;
   }
   .role {
-    margin-left: 0.5rem;
-    color: var(--text-3);
-    font-size: 0.875rem;
-    font-weight: 500;
+    margin: 0 !important;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+    line-height: 1.5;
   }
   .bio {
     margin: 0.15rem 0 0 !important;
     color: var(--text-2);
     font-size: 0.9375rem;
+    line-height: 1.6;
   }
   .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
     margin: 0.2rem 0 0 !important;
     color: var(--text-3);
     font-size: 0.875rem;
+    line-height: 1.5;
   }
   .meta a {
-    margin-left: 0.5rem;
     color: var(--text-3);
     text-decoration: none;
   }
@@ -268,6 +266,9 @@ const AGENTS = ['Claude Code', 'Codex', 'Cursor', 'GitHub Copilot', 'Antigravity
     margin-top: 0.4rem;
   }
   @media (max-width: 48rem) {
+    .members {
+      grid-template-columns: 1fr;
+    }
     .block {
       grid-template-columns: 1fr;
       gap: 1rem;
