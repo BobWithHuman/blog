@@ -96,7 +96,7 @@ const url = new URL(postHref(post), Astro.site).toString();
                       {a.data.name}
                       {a.data.role && <span class="role">{a.data.role}</span>}
                     </p>
-                    <p class="bio">{a.data.bio}</p>
+                    {a.data.bio && <p class="bio">{a.data.bio}</p>}
                     {a.data.github && (
                       <a class="gh" href={`https://github.com/${a.data.github}`}>
                         github.com/{a.data.github}

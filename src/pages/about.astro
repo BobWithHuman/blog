@@ -1,0 +1,276 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Avatar from '../components/Avatar.astro';
+import { getPosts } from '../lib/posts';
+
+const posts = await getPosts();
+const writers = (await getCollection('authors'))
+  .map((author) => ({ author, count: posts.filter((p) => p.data.authors.some((a) => a.id === author.id)).length }))
+  .filter(({ author, count }) => count > 0 && author.id !== 'withhuman')
+  .sort((a, b) => b.count - a.count);
+
+const AGENTS = ['Claude Code', 'Codex', 'Cursor', 'GitHub Copilot', 'Antigravity', 'Hermes', 'OpenClaw'];
+---
+
+<Base title="팀 소개" description="AI 코딩 에이전트의 도구 호출을 실행 전에 판정하는 보안 엔진, WithHuman을 만드는 팀입니다.">
+  <section class="banner">
+    <div class="wrap banner-inner">
+      <h1>WithHuman 팀</h1>
+      <p>에이전트가 한 일이 정말 사람이 시킨 일인지 묻는 엔진을 만듭니다</p>
+    </div>
+  </section>
+
+  <div class="wrap page">
+    <section class="block">
+      <h2>우리가 보는 문제</h2>
+      <div class="body">
+        <p>
+          AI 코딩 에이전트는 파일을 고치고, 셸 명령을 실행하고, 외부 문서와 패키지를 읽으며 스스로 다음 행동을 정합니다. 그런데 에이전트가
+          읽은 README 한 줄, 설치한 패키지 하나가 사용자가 시킨 적 없는 실행으로 이어질 수 있습니다. 명령조 문장이 하나도 없어도, 에이전트가
+          직접 읽고 안전하다고 판단한 코드여도 그렇습니다.
+        </p>
+        <p>
+          그래서 우리는 문장을 검사하는 대신, 도구 호출 하나하나가 <strong>어디서 비롯됐는지</strong>를 따라갑니다. 사용자의 요청에서 나온
+          호출인지, 다른 누군가가 쓴 내용에서 나온 호출인지가 판단의 기준입니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>만들고 있는 것</h2>
+      <div class="body">
+        <p>WithHuman은 에이전트의 도구 호출이 실제로 실행되기 직전에 끼어드는 실행 보안 엔진입니다.</p>
+        <ol class="steps">
+          <li>
+            <strong>요청과 의도를 기록합니다.</strong>
+            <span>사용자가 무엇을 요청했는지, 에이전트가 매 턴 어떤 목표를 말했는지 남깁니다.</span>
+          </li>
+          <li>
+            <strong>호출의 원인을 거슬러 올라갑니다.</strong>
+            <span>세션을 실행 그래프로 쌓고, 호출에 영향을 준 요청·도구 결과·문단을 찾습니다.</span>
+          </li>
+          <li>
+            <strong>실행 전에 판정합니다.</strong>
+            <span>허용, 사람의 확인, 차단 중 하나로 결정하고 그 근거를 함께 기록합니다.</span>
+          </li>
+        </ol>
+        <p>
+          엔진은 Docker Compose 하나로 직접 띄우는 셀프 호스팅 방식이고, 소스는 MIT 라이선스로 공개되어 있습니다. 처음에는 아무것도 막지 않고
+          판정만 기록하는 <code>shadow</code> 모드로 시작해, 결과를 믿을 수 있을 때 차단 모드로 바꿉니다.
+        </p>
+        <ul class="agents" aria-label="연동하는 에이전트">
+          {AGENTS.map((a) => <li>{a}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>이 블로그에 쓰는 것</h2>
+      <div class="body">
+        <p>
+          실제 위협 보고서를 바탕으로 에이전트를 노리는 공격 시나리오를 재현하고, 상위 모델이 왜 그 공격을 놓치는지, 엔진이 어떻게 실행 전에
+          멈추는지를 기록합니다. 엔진 설계에서 내린 결정과 평가 결과도 함께 공개합니다.
+        </p>
+      </div>
+    </section>
+
+    {
+      writers.length > 0 && (
+        <section class="block">
+          <h2>글쓴이</h2>
+          <div class="body">
+            <ul class="writers">
+              {writers.map(({ author, count }) => (
+                <li>
+                  <Avatar author={author} size={56} />
+                  <div>
+                    <p class="name">
+                      {author.data.name}
+                      {author.data.role && <span class="role">{author.data.role}</span>}
+                    </p>
+                    {author.data.bio && <p class="bio">{author.data.bio}</p>}
+                    <p class="meta">
+                      글 {count}편
+                      {author.data.github && (
+                        <>
+                          {' '}
+                          <a href={`https://github.com/${author.data.github}`}>github.com/{author.data.github}</a>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    <section class="block">
+      <h2>함께하기</h2>
+      <div class="body">
+        <ul class="links">
+          <li><a href="https://bobwithhuman.github.io/">서비스 소개</a>에서 데모를 직접 써 볼 수 있습니다.</li>
+          <li><a href="https://bobwithhuman.github.io/docs/">문서</a>에 엔진 구조와 설정 방법을 정리해 두었습니다.</li>
+          <li>버그 제보와 제안은 <a href="https://github.com/BobWithHuman/withhuman-core/issues">GitHub 이슈</a>로 받습니다.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .banner {
+    background: var(--brand);
+    color: #fff;
+  }
+  .banner-inner {
+    padding-block: 4.5rem 4rem;
+    text-align: center;
+  }
+  .banner h1 {
+    margin: 0;
+    font-size: clamp(2.5rem, 7vw, 4.25rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.05em;
+  }
+  .banner p {
+    margin: 1rem 0 0;
+    font-size: clamp(1rem, 2vw, 1.125rem);
+    font-weight: 500;
+    opacity: 0.92;
+  }
+  .page {
+    max-width: 60rem;
+    padding-top: 4rem;
+  }
+  .block {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-block: 2.75rem;
+    border-top: 1px solid var(--line);
+  }
+  .block:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.5;
+  }
+  .body {
+    font-size: 1.0625rem;
+    line-height: 1.85;
+  }
+  .body p {
+    margin: 0 0 1.1rem;
+  }
+  .body > :last-child {
+    margin-bottom: 0;
+  }
+  .body code {
+    padding: 0.1em 0.4em;
+    border-radius: 0.3rem;
+    background: var(--code-bg);
+    font-family: var(--mono);
+    font-size: 0.875em;
+  }
+  .body a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .steps {
+    margin: 0 0 1.25rem;
+    padding-left: 1.4rem;
+  }
+  .steps li {
+    padding-left: 0.25rem;
+  }
+  .steps li + li {
+    margin-top: 0.75rem;
+  }
+  .steps strong {
+    display: block;
+    font-weight: 800;
+  }
+  .steps span {
+    color: var(--text-2);
+  }
+  .agents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .agents li {
+    padding: 0.25rem 0.8rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--text-2);
+    font-size: 0.875rem;
+  }
+  .writers {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .writers li {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .name {
+    margin: 0.15rem 0 0 !important;
+    font-weight: 800;
+  }
+  .role {
+    margin-left: 0.5rem;
+    color: var(--text-3);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .bio {
+    margin: 0.15rem 0 0 !important;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+  .meta {
+    margin: 0.2rem 0 0 !important;
+    color: var(--text-3);
+    font-size: 0.875rem;
+  }
+  .meta a {
+    margin-left: 0.5rem;
+    color: var(--text-3);
+    text-decoration: none;
+  }
+  .meta a:hover {
+    color: var(--text);
+  }
+  .links {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+  .links li + li {
+    margin-top: 0.4rem;
+  }
+  @media (max-width: 48rem) {
+    .block {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+</style>

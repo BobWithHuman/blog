@@ -8,18 +8,27 @@ const posts = defineCollection({
   // A single file src/content/posts/<slug>.md works too.
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
   schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      description: z.string(),
-      date: z.coerce.date(),
-      updated: z.coerce.date().optional(),
-      authors: z.array(reference('authors')).min(1),
-      category: z.enum(CATEGORY_IDS),
-      tags: z.array(z.string()).default([]),
-      thumbnail: image().optional(),
-      thumbnailAlt: z.string().optional(),
-      draft: z.boolean().default(false),
-    }),
+    z
+      .object({
+        title: z.string(),
+        description: z.string(),
+        date: z.coerce.date(),
+        updated: z.coerce.date().optional(),
+        authors: z.array(reference('authors')).min(1),
+        category: z.enum(CATEGORY_IDS),
+        tags: z.array(z.string()).default([]),
+        thumbnail: image().optional(),
+        thumbnailAlt: z.string().optional(),
+        // Older name for thumbnail, still accepted
+        hero: image().optional(),
+        heroAlt: z.string().optional(),
+        draft: z.boolean().default(false),
+      })
+      .transform(({ hero, heroAlt, ...data }) => ({
+        ...data,
+        thumbnail: data.thumbnail ?? hero,
+        thumbnailAlt: data.thumbnailAlt ?? heroAlt,
+      })),
 });
 
 const authors = defineCollection({
@@ -27,9 +36,10 @@ const authors = defineCollection({
   schema: z.object({
     name: z.string(),
     role: z.string().optional(),
-    bio: z.string(),
+    bio: z.string().optional(),
     github: z.string().optional(),
-    // Image URL. Left out, the GitHub profile picture is used.
+    // "/avatars/x.png" for a file in public/avatars, or a full URL.
+    // Left out, the GitHub profile picture is used.
     avatar: z.string().optional(),
   }),
 });

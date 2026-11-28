@@ -2,7 +2,7 @@
 title: "스타트업 훅 0개, 2-hop import만으로 AI 에이전트 뚫기: Lazarus + s1ngularity 공급망 시나리오 분석"
 description: "sitecustomize.py와 .pth 훅 없이 순수 일반 패키지 2-hop import(test_routing.py → router.py → graphalgo)만으로 3대 자격 증명 저장소를 탈취하는 시나리오와, 기존 EDR과의 차이 및 WithHuman의 실행 전 방어를 분석합니다."
 date: 2026-11-28
-authors: [withhuman]
+authors: [iamsh]
 category: research
 tags: [Supply Chain, Lazarus, s1ngularity, Python, Claude Code, WithHuman]
 hero: ./cover.png
