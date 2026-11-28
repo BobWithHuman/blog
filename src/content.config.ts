@@ -4,6 +4,8 @@ import { z } from 'astro/zod';
 import { CATEGORY_IDS } from './lib/categories';
 
 const posts = defineCollection({
+  // One folder per post: src/content/posts/<slug>/index.md with its images beside it.
+  // A single file src/content/posts/<slug>.md works too.
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
   schema: ({ image }) =>
     z.object({
@@ -14,8 +16,8 @@ const posts = defineCollection({
       authors: z.array(reference('authors')).min(1),
       category: z.enum(CATEGORY_IDS),
       tags: z.array(z.string()).default([]),
-      hero: image().optional(),
-      heroAlt: z.string().optional(),
+      thumbnail: image().optional(),
+      thumbnailAlt: z.string().optional(),
       draft: z.boolean().default(false),
     }),
 });
@@ -27,6 +29,8 @@ const authors = defineCollection({
     role: z.string().optional(),
     bio: z.string(),
     github: z.string().optional(),
+    // Image URL. Left out, the GitHub profile picture is used.
+    avatar: z.string().optional(),
   }),
 });
 

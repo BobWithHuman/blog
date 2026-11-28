@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import { categoryOf } from '../lib/categories';
+import type { Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  widths?: number[];
+  sizes?: string;
+  eager?: boolean;
+}
+const { post, widths = [320, 480, 640], sizes = '(max-width: 40rem) 100vw, 240px', eager = false } = Astro.props;
+const { thumbnail, thumbnailAlt, title, category } = post.data;
+---
+
+{
+  thumbnail ? (
+    <Image
+      class="thumb"
+      src={thumbnail}
+      alt={thumbnailAlt ?? ''}
+      widths={widths}
+      sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'}
+    />
+  ) : (
+    /* No image given: a cover set from the title, so every post still has one */
+    <div class="thumb cover" aria-hidden="true">
+      <span class="cat">{categoryOf(category).label}</span>
+      <span class="title">{title}</span>
+    </div>
+  )
+}
+
+<style>
+  .thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 0.625rem;
+    background: var(--bg-soft);
+  }
+  .cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0.9rem 1rem;
+    overflow: hidden;
+    background: var(--brand);
+    color: #fff;
+    container-type: inline-size;
+  }
+  .cat {
+    font-size: max(0.6875rem, 5cqi);
+    font-weight: 700;
+    opacity: 0.8;
+  }
+  .title {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: max(0.9375rem, 8.2cqi);
+    font-weight: 900;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+    word-break: keep-all;
+  }
+</style>

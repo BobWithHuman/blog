@@ -1,0 +1,44 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { href } from '../lib/posts';
+
+interface Props {
+  author: CollectionEntry<'authors'>;
+  size?: number;
+}
+const { author, size = 24 } = Astro.props;
+const { name, avatar, github } = author.data;
+// "/avatars/x.png" means public/avatars/x.png; full URLs are used as given
+const own = avatar && (avatar.startsWith('/') ? href(avatar) : avatar);
+const src = own ?? (github ? `https://github.com/${github}.png?size=${size * 2}` : undefined);
+---
+
+{
+  src ? (
+    <img class="avatar" src={src} alt="" width={size} height={size} loading="lazy" decoding="async" style={`--s:${size}px`} />
+  ) : (
+    <span class="avatar initial" aria-hidden="true" style={`--s:${size}px`}>
+      {name.slice(0, 1)}
+    </span>
+  )
+}
+
+<style>
+  .avatar {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--bg-soft);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .initial {
+    background: var(--accent-low);
+    color: var(--accent);
+    font-size: calc(var(--s) * 0.45);
+    font-weight: 800;
+  }
+</style>
