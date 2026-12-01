@@ -69,6 +69,24 @@ import { href } from '../lib/posts';
       if (left === 0) el.classList.add('caught');
     };
 
+    // Coming back to the page (back button, restored from the browser's cache) starts the game over
+    const reset = () => {
+      left = DODGES;
+      x = 0;
+      y = 0;
+      tapHopAt = -1e9;
+      el.style.transition = 'none';
+      el.style.transform = '';
+      el.classList.remove('flee', 'caught');
+      void el.offsetWidth;
+      el.style.transition = '';
+    };
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) reset();
+    });
+    // Leaving through the button resets too, so the page the browser keeps is the fresh one
+    window.addEventListener('pagehide', reset);
+
     // Mouse: hops as the pointer arrives. Touch: hops on the tap itself.
     el.addEventListener('pointerenter', (e) => {
       if (e.pointerType === 'mouse' && left > 0) hop(e.clientX, e.clientY);
