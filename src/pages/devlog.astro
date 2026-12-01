@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Thumbnail from '../components/Thumbnail.astro';
-import { LOG_NAME, PHASES, getDevlog, pad, periodLabel, phaseOf, phaseRange, rangeLabel } from '../lib/devlog';
+import { LOG_NAME, PHASES, getDevlog, pad, periodLabel, phaseOf, rangeLabel } from '../lib/devlog';
 import { postHref } from '../lib/posts';
 
 // Read in order, first week at the top
@@ -18,18 +18,12 @@ const rows = posts.map((post) => ({ w: post.data.week!, post }));
 
     <ol class="timeline">
       {
-        rows.map(({ w, post }, i) => (
+        rows.map(({ w, post }) => (
           <>
-          {(i === 0 || phaseOf(w) !== phaseOf(rows[i - 1].w)) && (
-            <li class:list={['phase-mark', { first: i === 0 }]}>
-              <span class="pnum">{String(phaseOf(w) + 1).padStart(2, '0')}</span>
-              <h2 class="pname">{PHASES[phaseOf(w)].name}</h2>
-              <span class="prange">{phaseRange(phaseOf(w))}</span>
-            </li>
-          )}
           <li id={`w${pad(w)}`} class="row">
             <div class="when">
               <span class="wk">{rangeLabel(w)}</span>
+              <span class="ph">{PHASES[phaseOf(w)].name}</span>
             </div>
             <span class="dot" aria-hidden="true" />
             <a class="card" href={postHref(post)}>
@@ -125,56 +119,11 @@ const rows = posts.map((post) => ({ w: post.data.week!, post }));
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
   }
-  /* A phase opens with a heading across the timeline */
-  .phase-mark {
-    position: relative;
-    display: grid;
-    grid-template-columns: var(--rail) auto 1fr;
-    align-items: baseline;
-    column-gap: 2rem;
-    margin-top: 2.5rem;
-    padding: 1.5rem 0 2rem;
-    border-top: 1px solid var(--line);
-  }
-  .phase-mark.first {
-    margin-top: 0;
-    border-top: 0;
-    padding-top: 0;
-  }
-  .pnum {
-    padding-right: 1.25rem;
-    color: var(--brand);
-    font-size: 0.875rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-  }
-  .pname {
-    margin: 0;
-    font-size: 1.625rem;
-    font-weight: 900;
-    letter-spacing: -0.04em;
-  }
-  .prange {
+  .ph {
+    margin-top: 0.3rem;
     color: var(--text-3);
-    font-size: 0.875rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-  /* A square on the line where the phase starts */
-  .phase-mark::before {
-    content: '';
-    position: absolute;
-    top: calc(1.5rem + 0.55rem);
-    left: calc(var(--rail) - 7px);
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-    background: var(--brand);
-    box-shadow: 0 0 0 4px var(--bg);
-  }
-  .phase-mark.first::before {
-    top: 0.55rem;
   }
   .range {
     white-space: nowrap;
@@ -252,15 +201,8 @@ const rows = posts.map((post) => ({ w: post.data.week!, post }));
   }
 
   @media (max-width: 48rem) {
-    .phase-mark {
-      grid-template-columns: var(--rail) 1fr;
-      row-gap: 0.3rem;
-    }
-    .pname {
-      font-size: 1.25rem;
-    }
-    .prange {
-      grid-column: 2;
+    .ph {
+      font-size: 0.6875rem;
     }
     .timeline {
       --rail: 6.75rem;
