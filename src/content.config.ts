@@ -24,6 +24,8 @@ const posts = defineCollection({
         hero: image().optional(),
         heroAlt: z.string().optional(),
         draft: z.boolean().default(false),
+        // Hidden everywhere, even in `astro dev`; for posts kept aside until their turn
+        hidden: z.boolean().default(false),
         // Dev log: which project week this post covers (0 = the week before the start, then 1–16)
         week: z.number().int().min(0).max(16).optional(),
         // Dev log: the decisions made that week, one line each. Each matches a `### ` heading in the body

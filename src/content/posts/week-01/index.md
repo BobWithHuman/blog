@@ -9,6 +9,7 @@ decisions:
   - 지켜볼 대상은 도구 호출
   - 첫 에이전트는 Claude Code
 draft: true               # 다 쓰면 이 줄을 지웁니다
+hidden: true              # 쓸 차례가 되면 이 줄을 지웁니다
 ---
 
 ## 이번 주 상황

@@ -2,9 +2,9 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Post = CollectionEntry<'posts'>;
 
-/** Published posts, newest first. Drafts show up in `astro dev` only. */
+/** Published posts, newest first. Drafts show up in `astro dev` only; hidden posts nowhere. */
 export async function getPosts(): Promise<Post[]> {
-  const posts = await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft);
+  const posts = await getCollection('posts', ({ data }) => !data.hidden && (import.meta.env.DEV || !data.draft));
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 

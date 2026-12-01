@@ -6,6 +6,7 @@ tags: [개발일지]
 week: 9
 decisions: []
 draft: true               # 다 쓰면 이 줄을 지웁니다
+hidden: true              # 쓸 차례가 되면 이 줄을 지웁니다
 ---
 
 ## 이번 주 상황
