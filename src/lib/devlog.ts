@@ -9,12 +9,15 @@ export const FIRST = 0;
 export const WEEKS = 16;
 const DAY = 86_400_000;
 
-/** Four weeks to a phase. Rename here to match how the project actually went. */
+/** What the team was doing, by week. From week 5 on it follows withhuman-core's history. */
 export const PHASES = [
-  { name: '기획', weeks: [0, 4] },
-  { name: '엔진', weeks: [5, 8] },
-  { name: '뷰어', weeks: [9, 12] },
-  { name: '검증·출시', weeks: [13, 16] },
+  { name: '준비', weeks: [0, 0] },
+  { name: '공부·아이디어', weeks: [1, 4] }, // through Chuseok (9/24–26)
+  { name: '엔진 뼈대', weeks: [5, 8] }, // core opened 9/30; Collector · Generator · Decision, AgentGateway
+  { name: '원인 추적·판정', weeks: [9, 10] }, // SubGraph, intent, Jev; judging scripts by their code; PostgreSQL
+  { name: '보안팀 기능', weeks: [11, 12] }, // inventory, keys and kill switch, EDR, managed setup, admin app
+  { name: '에이전트 확장·판정 다듬기', weeks: [13, 13] }, // OpenClaw, Hermes, Copilot, Antigravity, personal engine
+  { name: '마무리', weeks: [14, 16] },
 ] as const;
 
 export const phaseOf = (week: number) => PHASES.findIndex((p) => week >= p.weeks[0] && week <= p.weeks[1]);
