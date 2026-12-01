@@ -1,11 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import PostListPage from '../components/PostListPage.astro';
+import DevlogChip from '../components/DevlogChip.astro';
 import { getPosts } from '../lib/posts';
 
-const posts = await getPosts();
+// Dev log posts live on /devlog; the home grid keeps the rest
+const posts = (await getPosts()).filter((p) => p.data.week == null);
 ---
 
 <Base>
-  <PostListPage posts={posts} banner />
+  <PostListPage posts={posts} banner>
+    <DevlogChip slot="banner" />
+  </PostListPage>
 </Base>

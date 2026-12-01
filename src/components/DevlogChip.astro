@@ -1,0 +1,161 @@
+---
+import { LOG_NAME } from '../lib/devlog';
+import { href } from '../lib/posts';
+
+// A little game: the button hops a short way from the first two tries, then lets you in.
+// Keyboard (Enter) and no-JS go straight through.
+---
+
+<a class="dodge" href={href('devlog/')} data-dodge>
+  <span class="in">
+    {LOG_NAME}
+    <svg class="chev" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"></path></svg>
+  </span>
+</a>
+
+<script>
+  const DODGES = 2;
+  /** How far one hop goes, in px */
+  const HOP = [90, 150];
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-dodge]').forEach((el) => {
+    const arena = el.closest('section') ?? document.body;
+    let left = DODGES;
+    let x = 0;
+    let y = 0;
+    // A click right after a touch hop belongs to the same tap
+    let tapHopAt = -1e9;
+
+    const hop = (px: number, py: number) => {
+      const a = arena.getBoundingClientRect();
+      const b = el.getBoundingClientRect();
+      const pad = 12;
+      const minX = Math.max(a.left, 0) + pad;
+      const maxX = Math.min(a.right, window.innerWidth) - pad - b.width;
+      const minY = a.top + pad;
+      const maxY = a.bottom - pad - b.height;
+      // Keep off the banner's title and tagline
+      const avoid = [...arena.querySelectorAll('h1, p')].map((n) => n.getBoundingClientRect());
+      const free = (tx: number, ty: number) =>
+        tx >= minX &&
+        tx <= maxX &&
+        ty >= minY &&
+        ty <= maxY &&
+        !avoid.some((r) => tx < r.right + 8 && tx + b.width > r.left - 8 && ty < r.bottom + 8 && ty + b.height > r.top - 8);
+
+      const cx = b.left + b.width / 2;
+      const cy = b.top + b.height / 2;
+      // Head away from the pointer, mostly sideways
+      const away = Math.atan2(cy - py, cx - px);
+      let to: { dx: number; dy: number } | null = null;
+      for (let i = 0; i < 60 && !to; i++) {
+        const side = Math.random() < 0.5 ? 0 : Math.PI;
+        const base = i < 30 ? away : side;
+        const ang = base + (Math.random() - 0.5) * (Math.PI / 1.5);
+        const r = HOP[0] + Math.random() * (HOP[1] - HOP[0]);
+        const dx = Math.cos(ang) * r;
+        const dy = Math.sin(ang) * r * 0.45;
+        if (free(b.left + dx, b.top + dy)) to = { dx, dy };
+      }
+      if (!to) to = { dx: cx < window.innerWidth / 2 ? HOP[0] : -HOP[0], dy: 0 };
+
+      x += to.dx;
+      y += to.dy;
+      el.style.transform = `translate(${x}px, ${y}px)`;
+      el.classList.remove('flee');
+      void el.offsetWidth;
+      el.classList.add('flee');
+      left -= 1;
+      if (left === 0) el.classList.add('caught');
+    };
+
+    // Mouse: hops as the pointer arrives. Touch: hops on the tap itself.
+    el.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse' && left > 0) hop(e.clientX, e.clientY);
+    });
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' && left > 0) {
+        e.preventDefault();
+        tapHopAt = performance.now();
+        hop(e.clientX, e.clientY);
+      }
+    });
+    el.addEventListener('click', (e) => {
+      if (performance.now() - tapHopAt < 700) {
+        e.preventDefault();
+        return;
+      }
+      // A pointer click that landed before the hop still counts as a try
+      if (left > 0 && e.detail > 0) {
+        e.preventDefault();
+        hop(e.clientX, e.clientY);
+      }
+    });
+  });
+</script>
+
+<style>
+  /* Sits on the blue banner */
+  .dodge {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    margin-top: 1.75rem;
+    border: 1px solid rgb(255 255 255 / 0.45);
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transition:
+      transform 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+      background 0.15s,
+      color 0.15s,
+      border-color 0.15s;
+  }
+  .in {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1.05rem 0.55rem 1.2rem;
+  }
+  .flee .in {
+    animation: squash 0.4s;
+  }
+  /* Caught: it stays put and lights up */
+  .caught:hover {
+    background: #fff;
+    color: var(--brand);
+    border-color: #fff;
+  }
+  .chev path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .chev {
+    opacity: 0.8;
+  }
+
+  @keyframes squash {
+    30% {
+      transform: scale(1.12, 0.88);
+    }
+    60% {
+      transform: scale(0.95, 1.05);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dodge {
+      transition: none;
+    }
+    .flee .in {
+      animation: none;
+    }
+  }
+</style>

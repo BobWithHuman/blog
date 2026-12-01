@@ -2,7 +2,7 @@
 import { getEntries } from 'astro:content';
 import Avatar from './Avatar.astro';
 import Thumbnail from './Thumbnail.astro';
-import { formatDate, postHref, readingMinutes, type Post } from '../lib/posts';
+import { formatDate, postHref, type Post } from '../lib/posts';
 
 interface Props {
   post: Post;
@@ -30,8 +30,6 @@ const link = postHref(post);
     <span class="names">{authors.map((a) => a.data.name).join(', ')}</span>
     <span aria-hidden="true">·</span>
     <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-    <span aria-hidden="true">·</span>
-    <span>{readingMinutes(post.body)}분</span>
   </div>
 </article>
 

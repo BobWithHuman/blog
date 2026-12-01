@@ -5,14 +5,17 @@ import Base from '../../layouts/Base.astro';
 import Avatar from '../../components/Avatar.astro';
 import Toc from '../../components/Toc.astro';
 import Share from '../../components/Share.astro';
-import { authorHref, formatDate, getPosts, href, postHref, readingMinutes, tagHref, type Post } from '../../lib/posts';
+import { LOG_NAME, PHASES, phaseOf, rangeLabel } from '../../lib/devlog';
+import { authorHref, formatDate, getPosts, href, postHref, tagHref, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
-  const posts = await getPosts();
-  return posts.map((post, i) => ({
-    params: { id: post.id },
-    props: { post, newer: posts[i - 1], older: posts[i + 1] },
-  }));
+  const all = await getPosts();
+  // Dev log posts page through each other by week; the rest through each other by date
+  const logs = all.filter((p) => p.data.week != null).sort((a, b) => b.data.week! - a.data.week!);
+  const rest = all.filter((p) => p.data.week == null);
+  const pages = (list: Post[]) =>
+    list.map((post, i) => ({ params: { id: post.id }, props: { post, newer: list[i - 1], older: list[i + 1] } }));
+  return [...pages(logs), ...pages(rest)];
 }
 
 interface Props {
@@ -21,7 +24,14 @@ interface Props {
   older?: Post;
 }
 const { post, newer, older } = Astro.props;
+const week = post.data.week;
+const isLog = week != null;
 const { Content, headings } = await render(post);
+// Each decision links to the `### ` heading of the same text in the body
+const decisions = post.data.decisions.map((text) => ({
+  text,
+  slug: headings.find((h) => h.depth === 3 && h.text.trim() === text.trim())?.slug,
+}));
 const authors = await getEntries(post.data.authors);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const url = new URL(postHref(post), Astro.site).toString();
@@ -38,7 +48,19 @@ const url = new URL(postHref(post), Astro.site).toString();
     <div class="grid">
       <div class="main" data-pagefind-body>
         <header class="head">
+          {
+            isLog && (
+              <div class="log" data-pagefind-ignore>
+                <p class="kicker">
+                  <a href={href('devlog/')}>{LOG_NAME}</a>
+                  <span>{rangeLabel(week!)}</span>
+                  <span>{PHASES[phaseOf(week!)].name}</span>
+                </p>
+              </div>
+            )
+          }
           <h1>{post.data.title}</h1>
+          {!isLog && (
           <div class="byline" data-pagefind-ignore>
             <span class="faces">{authors.map((a) => <Avatar author={a} size={36} />)}</span>
             <div>
@@ -53,10 +75,10 @@ const url = new URL(postHref(post), Astro.site).toString();
               <p class="when">
                 <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
                 {post.data.updated && <span>(수정 {formatDate(post.data.updated)})</span>}
-                <span>{readingMinutes(post.body)}분 분량</span>
               </p>
             </div>
           </div>
+          )}
           <Share url={url} title={post.data.title} />
         </header>
 
@@ -70,6 +92,19 @@ const url = new URL(postHref(post), Astro.site).toString();
               sizes="(max-width: 48rem) 100vw, 46rem"
               loading="eager"
             />
+          )
+        }
+
+        {
+          isLog && decisions.length > 0 && (
+            <nav class="decided" aria-label="이번 주 결정" data-pagefind-ignore>
+              <p class="decided-head">이번 주 결정 <b>{decisions.length}</b></p>
+              <ol>
+                {decisions.map((d) => (
+                  <li>{d.slug ? <a href={`#${d.slug}`}>{d.text}</a> : <span>{d.text}</span>}</li>
+                ))}
+              </ol>
+            </nav>
           )
         }
 
@@ -90,6 +125,7 @@ const url = new URL(postHref(post), Astro.site).toString();
             )
           }
 
+          {!isLog && (
           <section class="authors" aria-label="글쓴이">
             {
               authors.map((a) => (
@@ -111,6 +147,7 @@ const url = new URL(postHref(post), Astro.site).toString();
               ))
             }
           </section>
+          )}
 
           <nav class="pager" aria-label="다른 글">
             {
@@ -132,7 +169,7 @@ const url = new URL(postHref(post), Astro.site).toString();
               )
             }
           </nav>
-          <a class="back" href={href()}>목록으로 돌아가기</a>
+          <a class="back" href={isLog ? href('devlog/') : href()}>{isLog ? `${LOG_NAME} 목록` : '목록으로 돌아가기'}</a>
         </footer>
       </div>
 
@@ -154,6 +191,60 @@ const url = new URL(postHref(post), Astro.site).toString();
   }
   .names a:hover,
   .name a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .log {
+    margin-bottom: 1rem;
+  }
+  .kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0;
+    color: var(--text-3);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .kicker a {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .kicker a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .decided {
+    margin-top: 2.5rem;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--brand);
+    border-radius: 0.5rem;
+  }
+  .decided-head {
+    margin: 0 0 0.75rem;
+    color: var(--text-3);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .decided-head b {
+    color: var(--brand);
+  }
+  .decided ol {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding-left: 1.25rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .decided li::marker {
+    color: var(--brand);
+    font-variant-numeric: tabular-nums;
+  }
+  .decided a:hover {
+    color: var(--accent);
     text-decoration: underline;
     text-underline-offset: 3px;
   }

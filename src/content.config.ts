@@ -13,7 +13,8 @@ const posts = defineCollection({
         description: z.string(),
         date: z.coerce.date(),
         updated: z.coerce.date().optional(),
-        authors: z.array(reference('authors')).min(1),
+        // Dev log posts leave this out; they are the team's and show no author
+        authors: z.array(reference('authors')).min(1).optional(),
         // Posts are grouped by author now; older posts may still carry a category
         category: z.string().optional(),
         tags: z.array(z.string()).default([]),
@@ -23,9 +24,14 @@ const posts = defineCollection({
         hero: image().optional(),
         heroAlt: z.string().optional(),
         draft: z.boolean().default(false),
+        // Dev log: which project week this post covers (0 = the week before the start, then 1–16)
+        week: z.number().int().min(0).max(16).optional(),
+        // Dev log: the decisions made that week, one line each. Each matches a `### ` heading in the body
+        decisions: z.array(z.string()).default([]),
       })
-      .transform(({ hero, heroAlt, ...data }) => ({
+      .transform(({ hero, heroAlt, authors, ...data }) => ({
         ...data,
+        authors: authors ?? [{ collection: 'authors' as const, id: 'withhuman' }],
         thumbnail: data.thumbnail ?? hero,
         thumbnailAlt: data.thumbnailAlt ?? heroAlt,
       })),

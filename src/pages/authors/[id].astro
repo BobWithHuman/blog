@@ -9,7 +9,7 @@ export async function getStaticPaths() {
   const team = await getTeam();
   return team.map((author) => ({
     params: { id: author.id },
-    props: { author, posts: posts.filter((p) => p.data.authors.some((a) => a.id === author.id)) },
+    props: { author, posts: posts.filter((p) => p.data.week == null && p.data.authors.some((a) => a.id === author.id)) },
   }));
 }
 

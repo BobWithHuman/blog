@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
 import { href } from '../lib/posts';
+import { LOG_NAME } from '../lib/devlog';
 ---
 
 <header class="header">
@@ -11,6 +12,7 @@ import { href } from '../lib/posts';
       <span class="brand-sub">기술블로그</span>
     </a>
     <nav class="actions" aria-label="바로가기">
+      <a class="ext" href={href('devlog/')}>{LOG_NAME}</a>
       <a class="ext hide-sm" href={href('about/')}>팀 소개</a>
       <a class="ext hide-sm" href="https://bobwithhuman.github.io/">
         서비스 소개<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>
