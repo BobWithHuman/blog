@@ -5,7 +5,7 @@ date: 2026-12-03
 authors: [iamsh]
 tags: [AI Agent, Payment Security, Prompt Injection, Browser Agent, WithHuman]
 thumbnail: ./cover.png
-thumbnailAlt: "접시에 담긴 썰린 오이 피클과 유리병 사진"
+thumbnailAlt: "노트북 앞에 앉아 있는 피클(Pickle) AI 에이전트 캐릭터"
 ---
 
 앞선 글([미니미니한 피클 구현해보기](/blog/posts/mini-pickle-implementation/))에서 피클(Pickle)의 공개 결제 구조를 본뜬 로컬 실험 환경을 만들었다. 구현을 마치고 보니 세 가지 지점이 마음에 걸렸다.

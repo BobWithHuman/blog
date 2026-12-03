@@ -5,7 +5,7 @@ date: 2026-12-02
 authors: [iamsh]
 tags: [AI Agent, Payment Security, Browser Agent, WithHuman]
 thumbnail: ./cover.png
-thumbnailAlt: "유리병에 담긴 아삭한 미니 오이 피클 사진"
+thumbnailAlt: "노트북 앞에 앉아 있는 피클(Pickle) AI 에이전트 캐릭터"
 ---
 
 요즘 AI 에이전트가 단순히 질문에 답하거나 코드를 짜는 수준을 넘어, 직접 브라우저를 열고 쇼핑몰에서 결제까지 끝내는 형태로 확장되고 있다. 그중에서도 피클(Pickle)은 에이전트 결제 구조를 비교적 구체적으로 공개한 서비스다. 공식 도움말과 오픈소스 암호화 금고(`pickle-com/credential-enclave`)를 읽어보면 꽤 신경 써서 설계했다는 인상을 받는다.
