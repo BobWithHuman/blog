@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostListPage from '../../components/PostListPage.astro';
+import { tagSlug } from '../../lib/posts';
+import { localeFor } from '../../lib/locale';
+
+const locale = localeFor(Astro.url.pathname);
+
+
+
+const { tag, posts } = Astro.props;
+---
+
+<Base title={`#${tag}`} description={locale === 'ko' ? `${tag} 태그가 붙은 글` : `Posts tagged ${tag}`}>
+  <PostListPage posts={posts} heading={`#${tag}`} lead={locale === 'ko' ? `${posts.length}개의 글` : `${posts.length} posts`} activeTag={tagSlug(tag)} />
+</Base>

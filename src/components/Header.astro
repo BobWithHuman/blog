@@ -1,26 +1,32 @@
 ---
+import { alternatePath, localeFor } from '../lib/locale';
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
 import { href } from '../lib/posts';
-import { LOG_NAME } from '../lib/devlog';
+import { logName } from '../lib/devlog';
+
+const locale = localeFor(Astro.url.pathname);
 ---
 
 <header class="header">
   <div class="wrap bar">
-    <a class="brand" href={href()} aria-label="WithHuman 기술블로그 홈">
+    <a class="brand" href={href('', locale)} aria-label={locale === 'ko' ? 'WithHuman 기술블로그 홈' : 'WithHuman Tech Blog home'}>
       <Image src={logo} alt="" width={160} height={160} class="logo" loading="eager" />
-      <span class="brand-sub">기술블로그</span>
+      <span class="brand-sub">{locale === 'ko' ? '기술블로그' : 'Tech Blog'}</span>
     </a>
-    <nav class="actions" aria-label="바로가기">
-      <a class="ext" href={href('devlog/')}>{LOG_NAME}</a>
-      <a class="ext hide-sm" href={href('about/')}>팀 소개</a>
+    <nav class="actions" aria-label={locale === 'ko' ? '바로가기' : 'Quick links'}>
+      <a class="ext" href={href('devlog/', locale)}>{logName(locale)}</a>
+      <a class="ext hide-sm" href={href('about/', locale)}>{locale === 'ko' ? '팀 소개' : 'About'}</a>
       <a class="ext hide-sm" href="https://bobwithhuman.github.io/">
-        서비스 소개<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>
+        {locale === 'ko' ? '서비스 소개' : 'Overview'}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>
       </a>
       <a class="ext hide-sm" href="https://bobwithhuman.github.io/docs/">
-        문서<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>
+        {locale === 'ko' ? '문서' : 'Docs'}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>
       </a>
-      <a class="icon-btn" href={href('search/')} aria-label="검색">
+      <a class="ext" href={alternatePath(Astro.url.pathname)} hreflang={locale === 'ko' ? 'en' : 'ko'} lang={locale === 'ko' ? 'en' : 'ko'}>
+        {locale === 'ko' ? 'English' : '한국어'}
+      </a>
+      <a class="icon-btn" href={href('search/', locale)} aria-label={locale === 'ko' ? '검색' : 'Search'}>
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
         </svg>

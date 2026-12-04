@@ -1,7 +1,8 @@
+import type { Locale } from './locale';
 import { getPosts, type Post } from './posts';
 
 /** What the weekly log is called across the site. */
-export const LOG_NAME = '개발일지';
+export const logName = (locale: Locale) => locale === 'ko' ? '개발일지' : 'Dev Log';
 
 /** Week 1 starts Tue 2026-09-01 (KST); week 0 is the week before. Week n covers 7 days from START + 7(n-1). */
 export const START = new Date('2026-09-01T00:00:00+09:00');
@@ -11,13 +12,13 @@ const DAY = 86_400_000;
 
 /** What the team was doing, by week. From week 5 on it follows withhuman-core's history. */
 export const PHASES = [
-  { name: '출발선', weeks: [0, 0] },
-  { name: '무엇을 막을지 찾기', weeks: [1, 4] }, // study and ideas, through Chuseok (9/24–26)
-  { name: '엔진 세우기', weeks: [5, 8] }, // core opened 9/30; Collector · Generator · Decision, AgentGateway
-  { name: '원인 잇기', weeks: [9, 10] }, // SubGraph, intent, Jev; judging scripts by their code; PostgreSQL
-  { name: '조직에 들이기', weeks: [11, 12] }, // inventory, keys and kill switch, EDR, managed setup, admin app
-  { name: '모든 에이전트로', weeks: [13, 13] }, // OpenClaw, Hermes, Copilot, Antigravity, personal engine, many judging fixes
-  { name: '마무리', weeks: [14, 16] },
+  { name: { ko: '출발선', en: 'Getting started' }, weeks: [0, 0] },
+  { name: { ko: '무엇을 막을지 찾기', en: 'Defining the threat' }, weeks: [1, 4] }, // study and ideas, through Chuseok (9/24–26)
+  { name: { ko: '엔진 세우기', en: 'Building the engine' }, weeks: [5, 8] }, // core opened 9/30; Collector · Generator · Decision, AgentGateway
+  { name: { ko: '원인 잇기', en: 'Tracing causes' }, weeks: [9, 10] }, // SubGraph, intent, Jev; judging scripts by their code; PostgreSQL
+  { name: { ko: '조직에 들이기', en: 'Deploying to organizations' }, weeks: [11, 12] }, // inventory, keys and kill switch, EDR, managed setup, admin app
+  { name: { ko: '모든 에이전트로', en: 'Adding agent support' }, weeks: [13, 13] }, // OpenClaw, Hermes, Copilot, Antigravity, personal engine, many judging fixes
+  { name: { ko: '마무리', en: 'Wrapping up' }, weeks: [14, 16] },
 ] as const;
 
 export const phaseOf = (week: number) => PHASES.findIndex((p) => week >= p.weeks[0] && week <= p.weeks[1]);
@@ -57,7 +58,7 @@ export function periodLabel(): string {
 export const pad = (week: number) => String(week).padStart(2, '0');
 
 /** Dev log posts keyed by week. */
-export async function getDevlog(): Promise<Map<number, Post>> {
-  const posts = await getPosts();
+export async function getDevlog(locale: Locale): Promise<Map<number, Post>> {
+  const posts = await getPosts(locale);
   return new Map(posts.filter((p) => p.data.week != null).map((p) => [p.data.week!, p]));
 }

@@ -37,4 +37,4 @@ Claude Code, Codex, Cursor, GitHub Copilot 같은 코딩 에이전트에는 각�
 - 문서: [bobwithhuman.github.io/docs](https://bobwithhuman.github.io/docs/)
 - 소스 코드: [github.com/BobWithHuman/withhuman-core](https://github.com/BobWithHuman/withhuman-core)
 
-새 글은 [RSS](https://bobwithhuman.github.io/blog/rss.xml)로 받아볼 수 있습니다.
+새 글은 [RSS](https://bobwithhuman.github.io/blog/kor/rss.xml)로 받아볼 수 있습니다.

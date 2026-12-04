@@ -1,0 +1,413 @@
+---
+import { getEntries, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import WelcomeEnglish from './WelcomeEnglish.astro';
+import Base from '../../layouts/Base.astro';
+import Avatar from '../../components/Avatar.astro';
+import Toc from '../../components/Toc.astro';
+import Share from '../../components/Share.astro';
+import { authorName } from '../../lib/authors';
+import { logName, PHASES, phaseOf, rangeLabel } from '../../lib/devlog';
+import { authorHref, formatDate, href, postHref, tagHref, type Post } from '../../lib/posts';
+import { localeFor } from '../../lib/locale';
+
+const locale = localeFor(Astro.url.pathname);
+
+
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+const { post, newer, older } = Astro.props;
+const week = post.data.week;
+const isLog = week != null;
+const { Content, headings } = await render(post);
+// Each decision links to the `### ` heading of the same text in the body
+const decisions = post.data.decisions.map((text) => ({
+  text,
+  slug: headings.find((h) => h.depth === 3 && h.text.trim() === text.trim())?.slug,
+}));
+const authors = (await getEntries(post.data.authors)).map((author) => ({
+  ...author,
+  displayName: authorName(author, locale),
+}));
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const url = new URL(postHref(post, locale), Astro.site).toString();
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.thumbnail?.src}
+  type="article"
+  publishedTime={post.data.date}
+>
+  <article class="wrap article">
+    <div class="grid">
+      <div class="main" data-pagefind-body>
+        <header class="head">
+          {
+            isLog && (
+              <div class="log" data-pagefind-ignore>
+                <p class="kicker">
+                  <a href={href('devlog/', locale)}>{logName(locale)}</a>
+                  <span>{rangeLabel(week!)}</span>
+                  <span>{PHASES[phaseOf(week!)].name[locale]}</span>
+                </p>
+              </div>
+            )
+          }
+          <h1>{post.data.title}</h1>
+          {!isLog && (
+          <div class="byline" data-pagefind-ignore>
+            <span class="faces">{authors.map((a) => <Avatar author={a} size={36} />)}</span>
+            <div>
+              <p class="names">
+                {authors.map((a, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    {a.data.team ? <a href={authorHref(a.id, locale)}>{a.displayName}</a> : a.displayName}
+                  </>
+                ))}
+              </p>
+              <p class="when">
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, locale)}</time>
+                {post.data.updated && <span>({locale === 'ko' ? '수정' : 'Updated'} {formatDate(post.data.updated, locale)})</span>}
+              </p>
+            </div>
+          </div>
+          )}
+          <Share url={url} title={post.data.title} />
+        </header>
+
+        {
+          post.data.thumbnail && (
+            <Image
+              class="cover"
+              src={post.data.thumbnail}
+              alt={post.data.thumbnailAlt ?? ''}
+              widths={[720, 1080, 1440]}
+              sizes="(max-width: 48rem) 100vw, 46rem"
+              loading="eager"
+            />
+          )
+        }
+
+        {
+          isLog && decisions.length > 0 && (
+            <nav class="decided" aria-label={locale === 'ko' ? '이번 주 결정' : 'Decisions this week'} data-pagefind-ignore>
+              <p class="decided-head">이번 주 결정 <b>{decisions.length}</b></p>
+              <ol>
+                {decisions.map((d) => (
+                  <li>{d.slug ? <a href={`#${d.slug}`}>{d.text}</a> : <span>{d.text}</span>}</li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
+
+        <div class="prose">
+          {
+            locale === 'ko' ? <Content /> : post.id === 'hello-withhuman' ? <WelcomeEnglish /> : (
+              <>
+                <p>{post.data.description}</p>
+                <p><a href={postHref(post, 'ko')} hreflang="ko">Read the full post in Korean</a></p>
+              </>
+            )
+          }
+        </div>
+
+        <footer class="end" data-pagefind-ignore>
+          {
+            post.data.tags.length > 0 && (
+              <ul class="tags">
+                {post.data.tags.map((tag) => (
+                  <li>
+                    <a href={tagHref(tag, locale)}>#{tag}</a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+
+          {!isLog && (
+          <section class="authors" aria-label={locale === 'ko' ? '글쓴이' : 'Authors'}>
+            {
+              authors.map((a) => (
+                <div class="author">
+                  <Avatar author={a} size={56} />
+                  <div>
+                    <p class="name">
+                      {a.data.team ? <a href={authorHref(a.id, locale)}>{a.displayName}</a> : a.displayName}
+                      {a.data.role && <span class="role">{a.data.role}</span>}
+                    </p>
+                    {a.data.bio && <p class="bio">{locale === 'en' && a.id === 'withhuman' ? 'Building a security engine that traces what caused an AI coding agent’s tool calls.' : a.data.bio}</p>}
+                    {a.data.github && (
+                      <a class="gh" href={`https://github.com/${a.data.github}`}>
+                        github.com/{a.data.github}
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))
+            }
+          </section>
+          )}
+
+          <nav class="pager" aria-label={locale === 'ko' ? '다른 글' : 'More posts'}>
+            {
+              older ? (
+                <a href={postHref(older, locale)}>
+                  <span class="label">{locale === 'ko' ? '이전 글' : 'Previous post'}</span>
+                  <span class="t">{older.data.title}</span>
+                </a>
+              ) : (
+                <span />
+              )
+            }
+            {
+              newer && (
+                <a class="next" href={postHref(newer, locale)}>
+                  <span class="label">{locale === 'ko' ? '다음 글' : 'Next post'}</span>
+                  <span class="t">{newer.data.title}</span>
+                </a>
+              )
+            }
+          </nav>
+          <a class="back" href={isLog ? href('devlog/', locale) : href('', locale)}>{locale === 'ko' ? (isLog ? '개발일지 목록' : '목록으로 돌아가기') : (isLog ? 'Back to the Dev Log' : 'Back to all posts')}</a>
+        </footer>
+      </div>
+
+      {locale === 'ko' && toc.length > 1 && <Toc headings={toc} />}
+    </div>
+  </article>
+</Base>
+
+<style>
+  .article {
+    padding-top: 4rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) 13rem;
+    justify-content: center;
+    gap: 4rem;
+    align-items: start;
+  }
+  .names a:hover,
+  .name a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .log {
+    margin-bottom: 1rem;
+  }
+  .kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0;
+    color: var(--text-3);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .kicker a {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .kicker a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .decided {
+    margin-top: 2.5rem;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--brand);
+    border-radius: 0.5rem;
+  }
+  .decided-head {
+    margin: 0 0 0.75rem;
+    color: var(--text-3);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .decided-head b {
+    color: var(--brand);
+  }
+  .decided ol {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding-left: 1.25rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .decided li::marker {
+    color: var(--brand);
+    font-variant-numeric: tabular-nums;
+  }
+  .decided a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  h1 {
+    margin: 0 0 1.75rem;
+    font-size: clamp(1.875rem, 4.2vw, 2.5rem);
+    font-weight: 900;
+    line-height: 1.32;
+    letter-spacing: -0.045em;
+  }
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .faces {
+    display: inline-flex;
+  }
+  .faces :global(.avatar + .avatar) {
+    margin-left: -10px;
+  }
+  .faces :global(.avatar) {
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+  .names {
+    margin: 0;
+    font-weight: 700;
+  }
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0;
+    color: var(--text-3);
+    font-size: 0.875rem;
+  }
+  .cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 2.5rem;
+    border-radius: 0.75rem;
+  }
+  .prose {
+    margin-top: 3rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--line);
+  }
+  .end {
+    margin-top: 4rem;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.9rem;
+    margin: 0 0 2.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .tags a {
+    color: var(--accent);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .tags a:hover {
+    text-decoration: underline;
+  }
+  .authors {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-block: 2rem;
+    border-block: 1px solid var(--line);
+  }
+  .author {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .name {
+    margin: 0.2rem 0 0;
+    font-size: 1.0625rem;
+    font-weight: 800;
+  }
+  .role {
+    margin-left: 0.5rem;
+    color: var(--text-3);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .bio {
+    margin: 0.25rem 0 0;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+  .gh {
+    display: inline-block;
+    margin-top: 0.3rem;
+    color: var(--text-3);
+    font-size: 0.8125rem;
+  }
+  .gh:hover {
+    color: var(--text);
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 0.625rem;
+  }
+  .pager a:hover {
+    border-color: var(--text);
+  }
+  .pager .next {
+    grid-column: 2;
+    text-align: right;
+  }
+  .label {
+    color: var(--text-3);
+    font-size: 0.8125rem;
+  }
+  .t {
+    font-weight: 800;
+    line-height: 1.45;
+  }
+  .back {
+    display: inline-block;
+    margin-top: 2rem;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .back:hover {
+    color: var(--text);
+  }
+  @media (max-width: 64rem) {
+    .grid {
+      grid-template-columns: minmax(0, 46rem);
+    }
+  }
+  @media (max-width: 40rem) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+    .pager .next {
+      grid-column: 1;
+    }
+  }
+</style>

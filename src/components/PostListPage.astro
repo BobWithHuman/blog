@@ -1,8 +1,11 @@
 ---
+import { localeFor } from '../lib/locale';
 import PostItem from './PostItem.astro';
 import Avatar from './Avatar.astro';
 import { getTeam, type Author } from '../lib/authors';
 import { authorHref, href, type Post } from '../lib/posts';
+
+const locale = localeFor(Astro.url.pathname);
 
 interface Props {
   posts: Post[];
@@ -24,18 +27,18 @@ const onHome = !author && !activeTag;
     <section class="banner">
       <div class="wrap banner-inner">
         <h1>WithHuman Tech</h1>
-        <p>에이전트가 시키지 않은 일을 하기 전에 멈추게 하는 엔진, 그걸 만드는 팀의 기록</p>
+        <p>{locale === 'ko' ? '에이전트가 시키지 않은 일을 하기 전에 멈추게 하는 엔진, 그걸 만드는 팀의 기록' : 'Building a security engine that stops unintended actions by AI coding agents.'}</p>
         <slot name="banner" />
       </div>
     </section>
   )
 }
 
-<nav class="cats wrap" aria-label="글쓴이별로 보기">
-  <a href={href()} aria-current={onHome ? 'page' : undefined}>전체</a>
+<nav class="cats wrap" aria-label={locale === 'ko' ? '글쓴이별로 보기' : 'Browse by author'}>
+  <a href={href('', locale)} aria-current={onHome ? 'page' : undefined}>{locale === 'ko' ? '전체' : 'All'}</a>
   {
     team.map((m) => (
-      <a href={authorHref(m.id)} aria-current={author?.id === m.id ? 'page' : undefined}>
+      <a href={authorHref(m.id, locale)} aria-current={author?.id === m.id ? 'page' : undefined}>
         <Avatar author={m} size={22} />
         {m.data.name}
       </a>
@@ -54,7 +57,7 @@ const onHome = !author && !activeTag;
           {author.data.bio && <p class="bio">{author.data.bio}</p>}
           <p class="meta">
             {author.data.github && <a href={`https://github.com/${author.data.github}`}>@{author.data.github}</a>}
-            <span>글 {posts.length}편</span>
+            <span>{locale === 'ko' ? `글 ${posts.length}편` : `${posts.length} posts`}</span>
           </p>
         </div>
       </header>
@@ -76,7 +79,7 @@ const onHome = !author && !activeTag;
         ))}
       </div>
     ) : (
-      <p class="empty">아직 올라온 글이 없습니다.</p>
+      <p class="empty">{locale === 'ko' ? '아직 올라온 글이 없습니다.' : 'No posts yet.'}</p>
     )
   }
 </div>

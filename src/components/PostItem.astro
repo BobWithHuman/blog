@@ -1,8 +1,12 @@
 ---
+import { localeFor } from '../lib/locale';
 import { getEntries } from 'astro:content';
 import Avatar from './Avatar.astro';
 import Thumbnail from './Thumbnail.astro';
+import { authorName } from '../lib/authors';
 import { formatDate, postHref, type Post } from '../lib/posts';
+
+const locale = localeFor(Astro.url.pathname);
 
 interface Props {
   post: Post;
@@ -10,7 +14,8 @@ interface Props {
 }
 const { post, eager = false } = Astro.props;
 const authors = await getEntries(post.data.authors);
-const link = postHref(post);
+const names = authors.map((author) => authorName(author, locale)).join(', ');
+const link = postHref(post, locale);
 ---
 
 <article class="card">
@@ -20,16 +25,16 @@ const link = postHref(post);
       widths={[480, 720, 960]}
       sizes="(max-width: 40rem) 100vw, (max-width: 64rem) 50vw, 400px"
       eager={eager}
-      label={authors.map((a) => a.data.name).join(', ')}
+      label={names}
     />
   </a>
   <h2 class="title"><a href={link}>{post.data.title}</a></h2>
   <p class="desc">{post.data.description}</p>
   <div class="meta">
     <span class="faces">{authors.map((a) => <Avatar author={a} size={26} />)}</span>
-    <span class="names">{authors.map((a) => a.data.name).join(', ')}</span>
+    <span class="names">{names}</span>
     <span aria-hidden="true">·</span>
-    <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+    <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, locale)}</time>
   </div>
 </article>
 

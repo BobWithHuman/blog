@@ -1,0 +1,33 @@
+---
+import { href } from '../../lib/locale';
+---
+
+<p>AI coding agents now edit files, run shell commands, read external documentation, and use what they learn to decide what to do next. A line in a README or a paragraph in an issue can lead an agent to run a command the user never requested.</p>
+
+<p>We built WithHuman to address that risk. This blog is where we share the problems we encounter while building it and what we learn along the way.</p>
+
+<h2>What WithHuman does</h2>
+<p>WithHuman evaluates tool calls just before they execute.</p>
+<ol>
+  <li>It records the user’s request and the goal the agent states at each turn.</li>
+  <li>It traces each tool call back to its source, such as the user’s request or a tool result written by someone else.</li>
+  <li>Based on what it finds, it allows the call, asks someone to review it, or blocks it.</li>
+</ol>
+<p>WithHuman connects to Claude Code, Codex, Cursor, and GitHub Copilot through their hooks. You can run the engine with Docker Compose and start in <code>shadow</code> mode, which logs decisions while allowing calls to proceed. Once you trust those decisions, you can enable blocking.</p>
+
+<h2>What we’ll cover on this blog</h2>
+<ul>
+  <li><strong>Research</strong> on threats to coding agents and how we study them.</li>
+  <li><strong>Engineering</strong> decisions behind execution graphs, causal tracing, and the decision module.</li>
+  <li><strong>Benchmarks</strong> that show how we evaluate the engine using public datasets and our own scenarios.</li>
+  <li><strong>Integrations</strong> and the differences between agents’ hooks.</li>
+  <li><strong>Releases</strong> and what changed in each one.</li>
+</ul>
+
+<h2>Learn more</h2>
+<ul>
+  <li><a href="https://bobwithhuman.github.io/">Project overview</a></li>
+  <li><a href="https://bobwithhuman.github.io/docs/">Documentation</a></li>
+  <li><a href="https://github.com/BobWithHuman/withhuman-core">Source code</a></li>
+</ul>
+<p>Subscribe via <a href={href('rss.xml')}>RSS</a> for new posts.</p>

@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostListPage from '../../components/PostListPage.astro';
+import { localeFor } from '../../lib/locale';
+
+const locale = localeFor(Astro.url.pathname);
+
+
+
+const { author, posts } = Astro.props;
+---
+
+<Base title={author.data.name} description={locale === 'ko' ? author.data.bio ?? `${author.data.name}의 글` : `Posts by ${author.data.name}`}>
+  <PostListPage posts={posts} author={author} />
+</Base>

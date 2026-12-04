@@ -1,5 +1,8 @@
 ---
+import { localeFor } from '../lib/locale';
 import { href } from '../lib/posts';
+
+const locale = localeFor(Astro.url.pathname);
 const year = new Date().getFullYear();
 ---
 
@@ -7,21 +10,21 @@ const year = new Date().getFullYear();
   <div class="wrap inner">
     <div class="about">
       <p class="name">WithHuman</p>
-      <p class="desc">AI 코딩 에이전트가 도구를 실행하기 전에, 그 호출이 사용자가 시킨 일인지 확인하는 보안 엔진입니다.</p>
+      <p class="desc">{locale === 'ko' ? 'AI 코딩 에이전트가 도구를 실행하기 전에, 그 호출이 사용자가 시킨 일인지 확인하는 보안 엔진입니다.' : 'WithHuman checks whether an AI coding agent’s tool call follows the user’s request before execution.'}</p>
     </div>
-    <nav class="links" aria-label="사이트 링크">
+    <nav class="links" aria-label={locale === 'ko' ? '사이트 링크' : 'Site links'}>
       <div>
         <p class="section-label">WithHuman</p>
-        <a href="https://bobwithhuman.github.io/">소개</a>
-        <a href="https://bobwithhuman.github.io/docs/">문서</a>
+        <a href="https://bobwithhuman.github.io/">{locale === 'ko' ? '소개' : 'Overview'}</a>
+        <a href="https://bobwithhuman.github.io/docs/">{locale === 'ko' ? '문서' : 'Docs'}</a>
         <a href="https://github.com/BobWithHuman/withhuman-core">GitHub</a>
       </div>
       <div>
         <p class="section-label">Blog</p>
-        <a href={href('about/')}>팀 소개</a>
-        <a href={href('tags/')}>태그</a>
-        <a href={href('search/')}>검색</a>
-        <a href={href('rss.xml')}>RSS</a>
+        <a href={href('about/', locale)}>{locale === 'ko' ? '팀 소개' : 'About'}</a>
+        <a href={href('tags/', locale)}>{locale === 'ko' ? '태그' : 'Tags'}</a>
+        <a href={href('search/', locale)}>{locale === 'ko' ? '검색' : 'Search'}</a>
+        <a href={href('rss.xml', locale)}>RSS</a>
       </div>
     </nav>
   </div>

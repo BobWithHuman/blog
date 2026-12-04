@@ -1,5 +1,8 @@
 ---
+import { localeFor } from '../lib/locale';
 import type { MarkdownHeading } from 'astro';
+
+const locale = localeFor(Astro.url.pathname);
 
 interface Props {
   headings: MarkdownHeading[];
@@ -7,8 +10,8 @@ interface Props {
 const { headings } = Astro.props;
 ---
 
-<nav class="toc" aria-label="목차" data-pagefind-ignore>
-  <p class="section-label">목차</p>
+<nav class="toc" aria-label={locale === 'ko' ? '목차' : 'Contents'} data-pagefind-ignore>
+  <p class="section-label">{locale === 'ko' ? '목차' : 'Contents'}</p>
   <ol>
     {
       headings.map((h) => (

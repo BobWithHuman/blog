@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import logo from '../assets/logo.png';
-import { href } from '../lib/posts';
+import { alternatePath, href, localeFor, siteCopy } from '../lib/locale';
 import '../styles/global.css';
 
 interface Props {
@@ -14,9 +14,8 @@ interface Props {
   publishedTime?: Date;
 }
 
-const SITE_NAME = 'WithHuman 기술블로그';
-const SITE_DESCRIPTION =
-  'AI 코딩 에이전트의 의도하지 않은 도구 호출을 실행 전에 막는 보안 엔진, WithHuman 팀의 연구와 엔지니어링 기록';
+const locale = localeFor(Astro.url.pathname);
+const { name: SITE_NAME, description: SITE_DESCRIPTION } = siteCopy[locale];
 
 const { title, description = SITE_DESCRIPTION, image, type = 'website', publishedTime } = Astro.props;
 const pageTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
@@ -26,15 +25,17 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
 ---
 
 <!doctype html>
-<html lang="ko">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={locale} href={canonical} />
+    <link rel="alternate" hreflang={locale === 'ko' ? 'en' : 'ko'} href={new URL(alternatePath(Astro.url.pathname), Astro.site)} />
     <link rel="icon" type="image/png" href={favicon.src} />
-    <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href={new URL(href('rss.xml'), Astro.site)} />
+    <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href={new URL(href('rss.xml', locale), Astro.site)} />
     <link rel="sitemap" href={href('sitemap-index.xml')} />
 
     <meta property="og:site_name" content={SITE_NAME} />
@@ -43,7 +44,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:locale" content={locale === 'ko' ? 'ko_KR' : 'en_US'} />
     {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
 
@@ -53,7 +54,7 @@ const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png'
     />
   </head>
   <body>
-    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <a class="skip" href="#main">{locale === 'ko' ? '본문으로 건너뛰기' : 'Skip to content'}</a>
     <Header />
     <main id="main">
       <slot />

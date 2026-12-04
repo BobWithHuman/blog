@@ -1,4 +1,7 @@
 ---
+import { localeFor } from '../lib/locale';
+
+const locale = localeFor(Astro.url.pathname);
 interface Props {
   url: string;
   title: string;
@@ -15,7 +18,7 @@ const shareFacebook = `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
       <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path>
     </svg>
-    <span>링크 복사</span>
+    <span>{locale === 'ko' ? '링크 복사' : 'Copy link'}</span>
   </button>
   <a class="pill" href={shareX} target="_blank" rel="noopener noreferrer">X</a>
   <a class="pill" href={shareLinkedIn} target="_blank" rel="noopener noreferrer">LinkedIn</a>
@@ -28,11 +31,11 @@ const shareFacebook = `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`
       const label = btn.querySelector('span')!;
       try {
         await navigator.clipboard.writeText(btn.dataset.url!);
-        label.textContent = '복사했습니다';
+        label.textContent = document.documentElement.lang === 'ko' ? '복사했습니다' : 'Copied';
       } catch {
-        label.textContent = '복사하지 못했습니다';
+        label.textContent = document.documentElement.lang === 'ko' ? '복사하지 못했습니다' : 'Could not copy';
       }
-      setTimeout(() => (label.textContent = '링크 복사'), 1800);
+      setTimeout(() => (label.textContent = document.documentElement.lang === 'ko' ? '링크 복사' : 'Copy link'), 1800);
     });
   }
 </script>

@@ -8,7 +8,7 @@ thumbnail: ./cover.png
 thumbnailAlt: "노트북 앞에 앉아 있는 피클(Pickle) AI 에이전트 캐릭터"
 ---
 
-앞선 글([미니미니한 피클 구현해보기](/blog/posts/mini-pickle-implementation/))에서 피클(Pickle)의 결제 구조를 본뜬 로컬 실험 환경(with 따이 홍 쓰가 만든 구팡)을 만들었다. 그 중 세 가지를 주목할 만 했는데,
+앞선 글([미니미니한 피클 구현해보기](/blog/kor/posts/mini-pickle-implementation/))에서 피클(Pickle)의 결제 구조를 본뜬 로컬 실험 환경(with 따이 홍 쓰가 만든 구팡)을 만들었다. 그 중 세 가지를 주목할 만 했는데,
 
 - 카드 정보를 암호화해 보관하는 금고(Vault)는 카드 값을 꺼내줄 때 URL 형식만 볼 뿐, 원래 쇼핑몰 도메인인지 검증하지 않는다.
 - 휴대폰에 뜨는 기본 결제 승인 카드에는 상품명과 합계 금액만 나오고 실제 결제 도메인은 보이지 않는다.

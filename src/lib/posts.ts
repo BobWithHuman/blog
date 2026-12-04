@@ -1,29 +1,33 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
+import { href, type Locale } from './locale';
+import { englishPosts } from './english-posts';
+
+export { href };
+
 export type Post = CollectionEntry<'posts'>;
 
 /** Published posts, newest first. Drafts show up in `astro dev` only; hidden posts nowhere. */
-export async function getPosts(): Promise<Post[]> {
+export async function getPosts(locale: Locale): Promise<Post[]> {
   const posts = await getCollection('posts', ({ data }) => !data.hidden && (import.meta.env.DEV || !data.draft));
-  return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return posts.map((post) => {
+    const translation = locale === 'en' ? englishPosts[post.id] : undefined;
+    return translation ? { ...post, data: { ...post.data, ...translation, decisions: [] } } : post;
+  }).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
-/** Join a path onto the site base (/blog/). */
-export function href(path = ''): string {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  const clean = path.replace(/^\//, '');
-  return clean ? `${base}/${clean}` : `${base}/`;
-}
+export const postHref = (post: Post, locale: Locale) => href(`posts/${post.id}/`, locale);
 
-export const postHref = (post: Post) => href(`posts/${post.id}/`);
-
-export const authorHref = (id: string) => href(`authors/${id}/`);
+export const authorHref = (id: string, locale: Locale) => href(`authors/${id}/`, locale);
 
 export const tagSlug = (tag: string) => tag.trim().toLowerCase().replace(/\s+/g, '-');
 
-export const tagHref = (tag: string) => href(`tags/${tagSlug(tag)}/`);
+export const tagHref = (tag: string, locale: Locale) => href(`tags/${tagSlug(tag)}/`, locale);
 
-export function formatDate(date: Date): string {
+export function formatDate(date: Date, locale: Locale): string {
+  if (locale === 'en') {
+    return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'Asia/Seoul' }).format(date);
+  }
   const parts = new Intl.DateTimeFormat('ko-KR', {
     year: 'numeric',
     month: '2-digit',

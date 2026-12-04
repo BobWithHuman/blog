@@ -1,0 +1,8 @@
+---
+import Page from '../../../views/posts/[...id].astro';
+import { getStaticPaths as paths } from '../../../views/posts/[...id]';
+
+export const getStaticPaths = () => paths('ko');
+---
+
+<Page {...Astro.props} />

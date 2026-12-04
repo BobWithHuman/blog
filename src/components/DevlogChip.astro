@@ -1,14 +1,17 @@
 ---
-import { LOG_NAME } from '../lib/devlog';
+import { localeFor } from '../lib/locale';
+import { logName } from '../lib/devlog';
 import { href } from '../lib/posts';
+
+const locale = localeFor(Astro.url.pathname);
 
 // A little game: the button hops a short way from the first two tries, then lets you in.
 // Keyboard (Enter) and no-JS go straight through.
 ---
 
-<a class="dodge" href={href('devlog/')} data-dodge>
+<a class="dodge" href={href('devlog/', locale)} data-dodge>
   <span class="in">
-    {LOG_NAME}
+    {logName(locale)}
     <svg class="chev" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"></path></svg>
   </span>
 </a>

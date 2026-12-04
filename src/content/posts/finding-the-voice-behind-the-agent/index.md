@@ -10,7 +10,7 @@ thumbnailAlt: "흰 배경에 나란히 놓인 말랑한 파란색 3D 물음표 �
 
 안녕하세요. WithHuman 팀 HJ입니다.
 
-[지난 글](/blog/posts/why-agents-keep-getting-fooled/)에서 저희는 "에이전트가 속았는가?"를 맞히는 대신, **에이전트가 실행하려는 행동이 정말 사용자의 원래 요청에서 나온 것인지 거슬러 추적해 보자**는 이야기로 마무리했습니다. 그럼 이 방법을 이야기해볼까요? 
+[지난 글](/blog/kor/posts/why-agents-keep-getting-fooled/)에서 저희는 "에이전트가 속았는가?"를 맞히는 대신, **에이전트가 실행하려는 행동이 정말 사용자의 원래 요청에서 나온 것인지 거슬러 추적해 보자**는 이야기로 마무리했습니다. 그럼 이 방법을 이야기해볼까요?
 
 먼저 질문 하나 드려 볼게요.
 
@@ -168,7 +168,7 @@ WithHuman이 말하는 인과경로는 방대한 대화 로그 전체가 아니�
 
 ## 참고 자료
 
-- WithHuman, [왜 에이전트는 IPI에 속을까?](/blog/posts/why-agents-keep-getting-fooled/), 2026.12
+- WithHuman, [왜 에이전트는 IPI에 속을까?](/blog/kor/posts/why-agents-keep-getting-fooled/), 2026.12
 - E. M. Forster, *Aspects of the Novel*, 1927
 - J. L. Austin, [*How to Do Things with Words*](https://archive.org/details/howtodothingswit0000aust/page/n7/mode/2up), 1962
 - H. P. Grice, "Logic and Conversation", *Syntax and Semantics* Vol. 3, 1975

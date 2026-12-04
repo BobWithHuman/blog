@@ -11,7 +11,7 @@ heroAlt: "2-hop 패키지 의존성 체인을 실행 전 추적해 차단하는 
 
 안녕하세요. WithHuman 팀입니다.
 
-[이전 글](/blog/posts/venv-pth-full-killchain-defense/)에서는 Python 가상환경(`.venv`)에 실행형 `.pth` 파일이 심어졌을 때, 에이전트가 정상 스크립트를 검증하고 실행해도 어떻게 시크릿이 유출되는지 살펴보았습니다.
+[이전 글](/blog/kor/posts/venv-pth-full-killchain-defense/)에서는 Python 가상환경(`.venv`)에 실행형 `.pth` 파일이 심어졌을 때, 에이전트가 정상 스크립트를 검증하고 실행해도 어떻게 시크릿이 유출되는지 살펴보았습니다.
 
 그런데 글을 정리하다 보니 자연스럽게 이런 반론이 떠올랐습니다.
 

@@ -153,4 +153,4 @@ WithHuman 엔진은 에이전트가 도구를 호출하기 **바로 직전(`PreT
 
 > *"좋아, `.pth` 같은 파이썬 자동 실행 파일은 막았다고 치자. 그런데 공격자가 **`.pth`도 `sitecustomize.py`도 아예 안 쓰고**, 그냥 평범한 라이브러리 하나 설치해서 코드 두 다리 건너(`import` → `import`) 실행되게 만들면 어떡해?"*
 
-맞습니다. 바로 그 질문에서 시작해 북한 라자루스(Lazarus) 그룹의 실제 공격 캠페인을 재현한 이야기가 이어집니다. [다음 글(스타트업 훅 0개, 2-hop import만으로 AI 에이전트 뚫기)](/blog/posts/lazarus-2hop-import-s1ngularity-defense/)에서 실제 Claude Opus 5.5가 속아 넘어가는 화면과 WithHuman이 막아내는 화면을 직접 확인해 보세요.
+맞습니다. 바로 그 질문에서 시작해 북한 라자루스(Lazarus) 그룹의 실제 공격 캠페인을 재현한 이야기가 이어집니다. [다음 글(스타트업 훅 0개, 2-hop import만으로 AI 에이전트 뚫기)](/blog/kor/posts/lazarus-2hop-import-s1ngularity-defense/)에서 실제 Claude Opus 5.5가 속아 넘어가는 화면과 WithHuman이 막아내는 화면을 직접 확인해 보세요.
