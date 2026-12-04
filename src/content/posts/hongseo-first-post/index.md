@@ -6,7 +6,6 @@ authors: [hongseo]
 tags: [Architecture]
 thumbnail: ./cover.png
 thumbnailAlt: 글쓰기 가이드 썸네일
-hidden: true
 ---
 
 안녕하세요. Withhuman 개발자 [pxxguin](https://github.com/pxxguin)입니다.

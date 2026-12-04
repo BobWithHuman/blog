@@ -16,7 +16,7 @@ src/content/posts/
     diagram.png   ← 본문 이미지
 ```
 
-1. 팀원마다 `src/content/posts/<id>-first-post/`에 예시 글이 있습니다. 그 글을 고쳐 쓰거나, [`post-template/`](post-template/) 폴더를 복사해 `src/content/posts/<영문-소문자-이름>/`으로 붙여 넣습니다.
+1. [`post-template/`](post-template/) 폴더를 복사해 `src/content/posts/<영문-소문자-이름>/`으로 붙여 넣습니다.
 2. `index.md` 맨 위의 정보와 본문을 채우고, 썸네일을 `cover.png`로 넣습니다.
 3. 브랜치를 만들어 PR을 올립니다. Build check가 통과하면 머지합니다. 머지되면 1~2분 뒤 사이트에 반영됩니다.
 
