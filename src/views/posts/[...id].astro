@@ -1,4 +1,5 @@
 ---
+import type { MarkdownHeading } from 'astro';
 import { getEntries, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import WelcomeEnglish from './WelcomeEnglish.astro';
@@ -23,7 +24,13 @@ interface Props {
 const { post, newer, older } = Astro.props;
 const week = post.data.week;
 const isLog = week != null;
-const { Content, headings } = await render(post);
+const translations = import.meta.glob<{ Content: typeof WelcomeEnglish; getHeadings: () => MarkdownHeading[] }>(
+  '../../content/english/*.md',
+);
+const translation = locale === 'en' ? await translations[`../../content/english/${post.id}.md`]?.() : undefined;
+const original = locale === 'ko' ? await render(post) : undefined;
+const Content = original?.Content ?? translation?.Content ?? (post.id === 'hello-withhuman' ? WelcomeEnglish : undefined);
+const headings = original?.headings ?? translation?.getHeadings() ?? [];
 // Each decision links to the `### ` heading of the same text in the body
 const decisions = post.data.decisions.map((text) => ({
   text,
@@ -110,9 +117,8 @@ const url = new URL(postHref(post, locale), Astro.site).toString();
 
         <div class="prose">
           {
-            locale === 'ko' ? <Content /> : post.id === 'hello-withhuman' ? <WelcomeEnglish /> : (
+            Content ? <Content /> : (
               <>
-                <p>{post.data.description}</p>
                 <p><a href={postHref(post, 'ko')} hreflang="ko">Read the full post in Korean</a></p>
               </>
             )
@@ -180,7 +186,7 @@ const url = new URL(postHref(post, locale), Astro.site).toString();
         </footer>
       </div>
 
-      {locale === 'ko' && toc.length > 1 && <Toc headings={toc} />}
+      {toc.length > 1 && <Toc headings={toc} />}
     </div>
   </article>
 </Base>

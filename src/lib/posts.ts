@@ -12,7 +12,7 @@ export async function getPosts(locale: Locale): Promise<Post[]> {
   const posts = await getCollection('posts', ({ data }) => !data.hidden && (import.meta.env.DEV || !data.draft));
   return posts.map((post) => {
     const translation = locale === 'en' ? englishPosts[post.id] : undefined;
-    return translation ? { ...post, data: { ...post.data, ...translation, decisions: [] } } : post;
+    return translation ? { ...post, data: { ...post.data, ...translation, decisions: translation.decisions ?? [] } } : post;
   }).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 

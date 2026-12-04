@@ -1,5 +1,5 @@
-// English editorial summaries for posts whose full text is available in Korean.
-export const englishPosts: Partial<Record<string, { title: string; description: string; thumbnailAlt?: string }>> = {
+// English metadata for post listings, feeds, and page descriptions.
+export const englishPosts: Partial<Record<string, { title: string; description: string; thumbnailAlt?: string; decisions?: string[] }>> = {
   'hello-withhuman': {
     title: 'Introducing the WithHuman Tech Blog',
     description: 'What WithHuman does and what we plan to share about building a security engine for AI coding agents.',
@@ -42,5 +42,10 @@ export const englishPosts: Partial<Record<string, { title: string; description: 
   'week-00': {
     title: 'Week 0 · Choosing What to Build',
     description: 'We chose AI coding agent security as our focus and committed to recording our decisions each week.',
+    decisions: [
+      'Focus on AI coding agent security',
+      'Record our decisions and reasons every week',
+      'Build something that runs by the end',
+    ],
   },
 };
