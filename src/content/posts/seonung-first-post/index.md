@@ -6,6 +6,7 @@ authors: [seonung]
 tags: [글쓰기 가이드]
 thumbnail: ./cover.png
 thumbnailAlt: 글쓰기 가이드 썸네일
+hidden: true
 ---
 
 이 글은 **Seonung Park** 님이 블로그에 첫 글을 올릴 때 참고하도록 만든 템플릿입니다. 이 폴더(`src/content/posts/seonung-first-post/`)를 그대로 고쳐 써도 되고, 복사해서 새 폴더를 만들어도 됩니다.
