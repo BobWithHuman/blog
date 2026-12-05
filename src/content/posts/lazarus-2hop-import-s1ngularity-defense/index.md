@@ -5,7 +5,7 @@ date: 2026-11-28
 authors: [iamsh]
 tags: [Supply Chain, Lazarus, s1ngularity, Python, Claude Code, WithHuman]
 thumbnail: ./cover.png
-thumbnailAlt: "2-hop 패키지 의존성 체인을 실행 전 추적해 차단하는 WithHuman 엔진 일러스트"
+thumbnailAlt: "Claude Code 공식 로고 썸네일"
 ---
 
 앞선 글([클로드 해킹일지1](/blog/kor/posts/venv-pth-full-killchain-defense/))에서는 파이썬 가상환경(`.venv`)에 실행형 `.pth` 파일이 깔렸을 때, 에이전트가 정상 스크립트만 읽고 실행했다가 시크릿이 털리는 과정을 다뤘다.
