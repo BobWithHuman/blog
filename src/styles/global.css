@@ -201,14 +201,13 @@ img {
 }
 
 .prose :not(pre) > code {
-  padding: 0.08em 0.3em;
-  margin-inline: 0.06em;
-  border-radius: 0.25rem;
-  border: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
-  background: color-mix(in srgb, var(--text) 3.5%, transparent);
-  color: #1f2937;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-high);
   font-family: var(--mono);
-  font-size: 0.85em;
+  font-size: 0.88em;
+  font-weight: 500;
   word-break: break-word;
 }
 
