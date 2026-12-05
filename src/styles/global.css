@@ -201,11 +201,38 @@ img {
 }
 
 .prose :not(pre) > code {
-  padding: 0.15em 0.4em;
-  border-radius: 0.35rem;
-  background: var(--code-bg);
+  padding: 0.08em 0.3em;
+  margin-inline: 0.06em;
+  border-radius: 0.25rem;
+  border: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+  background: color-mix(in srgb, var(--text) 3.5%, transparent);
+  color: #1f2937;
   font-family: var(--mono);
-  font-size: 0.875em;
+  font-size: 0.85em;
+  word-break: break-word;
+}
+
+.prose .footnotes {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 0.925rem;
+  line-height: 1.75;
+}
+
+.prose .footnotes ol {
+  padding-left: 1.25rem;
+}
+
+.prose .footnotes li p {
+  margin-bottom: 0.45rem;
+}
+
+.prose sup a[data-footnote-ref] {
+  padding: 0 0.12em;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .prose pre {
