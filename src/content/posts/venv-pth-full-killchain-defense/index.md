@@ -152,7 +152,7 @@ def main():
 
 근데 여기까지 만들고 나니 바로 이런 생각이 들었다. `.pth`나 `sitecustomize.py`는 어쨌든 자동 실행되는 특수 파일이잖아? 공격자가 그런 티 나는 훅을 단 하나도 안 쓰고 그냥 평범한 라이브러리로 숨어 들어가면 어떻게 막지?
 
-다음 글([스타트업 훅 0개, 평범한 import 두 번으로 AI 에이전트 뚫어보기](/blog/kor/posts/lazarus-2hop-import-s1ngularity-defense/))에서 북한 라자루스(Lazarus) 그룹의 실제 공격을 재현해서 그걸 직접 테스트해봤다.
+다음 글([클로드 해킹일지2](/blog/kor/posts/lazarus-2hop-import-s1ngularity-defense/))에서 북한 라자루스(Lazarus) 그룹의 실제 공격을 재현해서 그걸 직접 테스트해봤다.
 
 ---
 
