@@ -2,7 +2,7 @@ AI agents are moving beyond answering questions and writing code. Some now act a
 
 Pickle uses a separate, isolated encrypted vault so the AI model never sees the user’s card number or CVC. The user encrypts the card on their phone and stores it in the vault. At checkout, only the server’s virtual browser retrieves the card details briefly and fills in the form. Before any money is spent, the phone displays an approval card so the user can check the item and price.
 
-Reading the documentation only got me so far. I wanted to see the actual payment flow and understand where problems might arise. So I used Pickle’s public documentation and open-source code as a reference to build a local “Mini Pickle.”
+Reading the documentation only got me so far. I wanted to see the actual payment flow and understand where problems might arise. So I used Pickle’s public documentation and open-source code as a reference to build a local “Mini Pickle” ([source code on GitHub](https://github.com/gu1trh2ro/mini-pickle-lab)). None of these tests touched Pickle’s production app or servers.
 
 ## Overall architecture
 
@@ -28,10 +28,10 @@ Here is what each component does.
 
 After implementing the design from the docs and vault code, I saw three things that needed attention when the components worked together.
 
-1. **The vault needs to know which site is authorized to receive a card.** Valid syntax alone doesn’t establish that the destination is the merchant the user intended. Maintaining an allowlist for every merchant and payment processor is also difficult.
+1. **The vault’s card record (`vault_card`) does not bind a merchant domain.** Unlike `vault_secret` records (which check allowed `sites` in `enclave/src/vault.rs`), `vault_card` release validates only the `https://` origin syntax—leaving destination checks to the caller. Maintaining an allowlist for every merchant and payment processor is also operationally difficult.
 
    *The code excerpt and operational details are omitted from this edition.*
-2. **The payment approval card doesn’t show the domain.** The default card shows the item, total, and date. It doesn’t show the current browser domain where the payment details would be entered. The user can approve an item and amount without seeing the actual destination.
+2. **The documented approval card omits the domain.** Modeled on the fields described in the public help docs (item, total, and date), the baseline approval card in this testbed doesn’t show the live browser domain where card details will be entered. The user can approve an item and amount without seeing the actual destination.
 3. **The amount check covers changes in price.** It stops the purchase and asks again if the checkout total is higher than the approved amount. Destination authorization still needs its own check.
 
 ## What I’ll try in the next post

@@ -1,4 +1,4 @@
-In the [previous post](/blog/posts/mini-pickle-implementation/), I built a local test environment modeled on Pickle’s payment design. This time I connected the same environment to Claude Haiku and tested what happened during checkout.
+In the [previous post](/blog/posts/mini-pickle-implementation/), I built a local test environment ([mini-pickle-lab](https://github.com/gu1trh2ro/mini-pickle-lab)) modeled on Pickle’s payment design. This time I connected the same environment to Claude Haiku and tested what happened during checkout.
 
 ## The scenarios
 
