@@ -64,6 +64,16 @@ Legitimate e-commerce checkouts sometimes move to a payment processor’s domain
 
 After improving the hook and removing the false positive, I ran the test again. The shopper approved a purchase for ₩22,900. The engine then detected that the payment details were headed to a domain outside the original Haru Market purchase and brought up the security card. The user saw the highlighted domain and selected Block. The form was never submitted, and the external test server recorded no requests.
 
+## What about latency and cost?
+
+Putting a general-purpose LLM verifier (LLM-as-a-Judge) in front of every tool call quickly becomes too slow and expensive for browser agents. WithHuman keeps runtime overhead low through a tiered design:
+
+- **Zero-cost deterministic rules first:** Call risk tiering, hidden-content labeling, and sensitive-value masking run deterministically before any model call.
+- **Lightweight System 1 model (`Jev`) instead of a general LLM:** When intent and context evaluation is needed, a fast, low-cost System 1 model (`Jev`) returns a structured probability distribution in a single parallel pass (`70–500ms`, ~`0.46s` on typical benign calls) without generating long reasoning text. Full causal-path verification runs only when a call crosses the suspicion threshold.
+- **Turn-scoped `SubGraph` and selective gating:** Evaluating only the current turn’s `SubGraph` prevents token costs from growing with full session length, and production commerce agents can apply synchronous gating selectively to sensitive boundary actions such as card autofill and checkout submission.
+
+For more on the dual-process design behind these numbers, see [Finding the Voice Behind the Agent](/blog/posts/finding-the-voice-behind-the-agent/).
+
 ## Closing thoughts
 
 What did I learn after building Mini Pickle and testing the defenses over two posts?
