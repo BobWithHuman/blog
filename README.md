@@ -1,4 +1,4 @@
-# WithHuman 기술블로그
+# WithHuman tech blog
 
 https://bobwithhuman.github.io/blog/
 
